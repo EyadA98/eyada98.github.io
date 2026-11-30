@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0%25" stop-color="%238E7FD0"/%3E%3Cstop offset="100%25" stop-color="%2326225C"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="100" height="100" rx="22" fill="url(%23g)"/%3E%3Cg transform="translate(20,21.6) scale(0.3053) translate(-381.64,-176.88)" fill="%23ffffff"%3E%3Cpath d="M381.64 217.79l10.23-40.91h171.15l-10.23 40.91z"/%3E%3Cpath d="M381.64 322.21l10.23 40.91h171.15l-10.23-40.91z"/%3E%3Cpath d="M381.64 290.46l10.23-40.91h186.5l-10.23 40.91z"/%3E%3C/g%3E%3C/svg%3E'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f1fb;--card:#fff;--text:#2a1d44;--muted:#6a5f86;--border:#e7e0f5;--raised:#faf8ff;--hover:#f4f1fb;--sel:#e9e7ff;--lav:#817eff;--lilac:#b3a9ff;--ink:#4a38b5;--red:#d6554c;--green:#1e915f;
+ --grad:linear-gradient(120deg,#6350e0,#817eff);--grad-head:linear-gradient(180deg,#817eff,#ffb3ab);--sh1:0 1px 2px rgba(42,29,68,.05),0 6px 20px rgba(42,29,68,.07);--sh2:0 6px 14px rgba(42,29,68,.09),0 22px 48px rgba(67,49,99,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0926;--card:#15103a;--text:#ece7fb;--muted:#a99ccb;--border:rgba(255,255,255,.10);--raised:#1c1745;--hover:#231d52;--sel:#2d2865;--ink:#b3a9ff;--red:#f2596f;--green:#7fd1c4;--grad:linear-gradient(120deg,#7468e2,#8e7ee6);--sh1:0 2px 10px rgba(0,0,0,.4);--sh2:0 22px 54px -20px rgba(129,126,255,.6),0 10px 26px rgba(0,0,0,.5)}
+ body{background:linear-gradient(180deg,#0c0820,#120c30 50%,#0c0820) fixed}}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--lilac) transparent;scrollbar-width:thin}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:48px 20px 80px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh1);padding:32px}
+.head{position:relative;padding-left:18px;margin-bottom:22px}
+.head::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--grad-head)}
+h1{font:400 clamp(1.6rem,4vw,2.1rem)/1.2 'Marcellus',Georgia,serif;margin:0}
+.desc{color:var(--muted);margin:10px 0 0;white-space:pre-line}
+.req-note{font-size:.78rem;color:var(--muted);margin:18px 0 0}
+form{display:grid;gap:18px;margin-top:8px}
+.f{display:grid;gap:8px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--raised);transition:border-color .16s ease}
+.f.err{border-color:var(--red)}
+.f>label,.f>.lbl{font-weight:600;font-size:.95rem}
+.f .star{color:var(--red);margin-left:3px}
+.f .help{font-size:.8rem;color:var(--muted);margin:-4px 0 2px}
+.f .msg{font-size:.8rem;color:var(--red);font-weight:600;min-height:0}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],textarea{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--lav);box-shadow:0 0 0 3px rgba(129,126,255,.22)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 .86rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:border-color .16s,background .16s}
+.chip:hover{border-color:var(--lilac);background:var(--hover)}
+.chip[aria-checked=true]{border-color:#c9b0ff;background:var(--sel);color:var(--ink)}
+.chip i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--lilac);display:grid;place-items:center}
+.chip.multi i{border-radius:5px}
+.chip[aria-checked=true] i{background:var(--grad);border-color:transparent}
+.chip[aria-checked=true] i::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.chip.multi[aria-checked=true] i::after{width:8px;height:5px;border-radius:0;background:none;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.stars{display:flex;gap:6px}
+.stars button{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--lilac);cursor:pointer;display:grid;place-items:center}
+.stars button svg{width:20px;height:20px}
+.stars button.on{color:#ffb3ab;border-color:#ffb3ab;background:rgba(255,179,171,.12)}
+.datebox{position:relative}
+.cal{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:300px;padding:12px;border-radius:16px;border:1px solid var(--border);background:var(--card);box-shadow:var(--sh2)}
+.cal header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal header strong{font:400 1.05rem 'Marcellus',Georgia,serif}
+.cal header button,.cal .d{border:0;background:none;color:var(--text);font:600 .82rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;border-radius:9px}
+.cal header button{width:32px;height:32px;font-size:1rem}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .g span{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 0}
+.cal .d{height:34px}
+.cal .d:hover{background:var(--hover)}
+.cal .d.on{background:var(--grad);color:#fff}
+.cal .d.today{box-shadow:inset 0 0 0 1px var(--lilac)}
+.actions{display:flex;align-items:center;gap:14px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid #c9b0ff;background:var(--grad);color:#fff;font:700 .92rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 20px -8px rgba(99,80,224,.6)}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--border);box-shadow:none}
+.state{text-align:center;padding:24px 8px}
+.state .ic{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;background:var(--sel);color:var(--ink)}
+.state .ic svg{width:26px;height:26px}
+.state h2{font:400 1.5rem 'Marcellus',Georgia,serif;margin:0 0 6px}
+.state p{color:var(--muted);margin:0 0 18px}
+.foot{margin-top:22px;text-align:center;font-size:.74rem;color:var(--muted)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--raised),var(--hover),var(--raised));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (max-width:560px){.wrap{padding:20px 12px 60px}.card{padding:22px 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="brand-final">input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],textarea{font-size:16px}</style>
+</head>
+<body>
+<main class="wrap"><div class="card" id="app" aria-live="polite"><div class="skel" style="width:60%;height:28px;margin-bottom:14px"></div><div class="skel" style="width:90%"></div></div><p class="foot">Powered by Workspace</p></main>
+<script>
+(function(){
+ const SUPABASE_URL="https://vulzuubswllmeypxwznq.supabase.co";
+ const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1bHp1dWJzd2xsbWV5cHh3em5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTY2MjYsImV4cCI6MjA5Nzg3MjYyNn0.Lmrf-2I-jFaof--__snquTrpa-992y7S1hBhowQtvFY";
+ const app=document.getElementById('app');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ICON={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>'};
+ const state=(ic,title,text,btn)=>{app.innerHTML='<div class="state"><div class="ic">'+ICON[ic]+'</div><h2>'+esc(title)+'</h2><p>'+esc(text)+'</p>'+(btn||'')+'</div>';};
+ const id=new URLSearchParams(location.search).get('id');
+ if(!id||!/^[0-9a-f-]{36}$/i.test(id)){state('warn','Form not found','Check the link you were given.');return;}
+ if(!window.supabase){state('warn','Could not load the form','Check your connection and try again.');return;}
+ const supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+ let def,answers={},started=Date.now();
+ supa.from('forms').select('id,definition,is_open').eq('id',id).maybeSingle().then(({data,error})=>{
+  if(error||!data){state('lock','This form is closed','It is no longer accepting responses.');return;}
+  def=data.definition||{};document.title=def.title||'Form';draw();});
+ function field(f,i){const req=f.required?'<span class="star" aria-hidden="true">*</span>':'';const help=f.help?'<p class="help" id="h'+i+'">'+esc(f.help)+'</p>':'';const aria='aria-describedby="h'+i+' m'+i+'"'+(f.required?' aria-required="true"':'');let ctl='';
+  if(f.kind==='choice'||f.kind==='multi'){ctl='<div class="chips" role="'+(f.kind==='multi'?'group':'radiogroup')+'" aria-labelledby="l'+i+'">'+(f.options||[]).map(o=>'<button type="button" class="chip'+(f.kind==='multi'?' multi':'')+'" role="'+(f.kind==='multi'?'checkbox':'radio')+'" aria-checked="false" data-v="'+esc(o)+'"><i></i>'+esc(o)+'</button>').join('')+'</div>';}
+  else if(f.kind==='yesno'){ctl='<div class="chips" role="radiogroup" aria-labelledby="l'+i+'"><button type="button" class="chip" role="radio" aria-checked="false" data-v="true"><i></i>Yes</button><button type="button" class="chip" role="radio" aria-checked="false" data-v="false"><i></i>No</button></div>';}
+  else if(f.kind==='rating'){ctl='<div class="stars" role="radiogroup" aria-labelledby="l'+i+'">'+[1,2,3,4,5].map(n=>'<button type="button" role="radio" aria-checked="false" aria-label="'+n+' of 5" data-v="'+n+'">'+ICON.star+'</button>').join('')+'</div>';}
+  else if(f.kind==='long'){ctl='<textarea id="i'+i+'" '+aria+' maxlength="5000" placeholder="'+esc(f.placeholder||'Your answer')+'"></textarea>';}
+  else if(f.kind==='date'){ctl='<div class="datebox"><input type="text" id="i'+i+'" '+aria+' inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off"></div>';}
+  else{const t={number:'text',email:'email',phone:'tel',url:'url'}[f.kind]||'text';ctl='<input type="'+t+'" id="i'+i+'" '+aria+(f.kind==='number'?' inputmode="decimal"':'')+' maxlength="500" placeholder="'+esc(f.placeholder||(f.kind==='email'?'name@example.com':f.kind==='phone'?'+966 5x xxx xxxx':'Your answer'))+'">';}
+  const isGroup=['choice','multi','yesno','rating'].includes(f.kind);
+  return '<div class="f" data-i="'+i+'">'+(isGroup?'<div class="lbl" id="l'+i+'">'+esc(f.label)+req+'</div>':'<label id="l'+i+'" for="i'+i+'">'+esc(f.label)+req+'</label>')+help+ctl+'<div class="msg" id="m'+i+'" role="alert"></div></div>';}
+ function draw(){const fields=def.fields||[];app.innerHTML='<div class="head"><h1>'+esc(def.title||'Form')+'</h1>'+(def.description?'<p class="desc">'+esc(def.description)+'</p>':'')+(fields.some(f=>f.required)?'<p class="req-note"><span style="color:var(--red)">*</span> Required</p>':'')+'</div><form novalidate>'+fields.map(field).join('')+'<div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div><div class="actions"><button class="btn" type="submit">'+esc(def.submitLabel||'Submit')+'</button></div></form>';
+  const form=app.querySelector('form');
+  app.querySelectorAll('.f').forEach(box=>{const i=+box.dataset.i,f=fields[i];
+   box.querySelectorAll('.chip,.stars button').forEach(b=>b.addEventListener('click',()=>{if(f.kind==='multi'){b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true');answers[f.id]=[...box.querySelectorAll('.chip[aria-checked=true]')].map(x=>x.dataset.v);}else{box.querySelectorAll('[role=radio]').forEach(x=>{x.setAttribute('aria-checked','false');x.classList.remove('on');});b.setAttribute('aria-checked','true');if(f.kind==='rating'){const n=+b.dataset.v;box.querySelectorAll('.stars button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=n));answers[f.id]=n;}else answers[f.id]=f.kind==='yesno'?b.dataset.v==='true':b.dataset.v;}clear(box);}));
+   const inp=box.querySelector('input,textarea');if(inp){inp.addEventListener('input',()=>{answers[f.id]=inp.value;clear(box);});if(f.kind==='date')datePicker(inp,v=>{answers[f.id]=v;clear(box);});}});
+  form.addEventListener('submit',submit);}
+ function clear(box){box.classList.remove('err');box.querySelector('.msg').textContent='';}
+ function datePicker(inp,set){let cur=new Date(),pop=null,skip=false;const close=()=>{pop&&pop.remove();pop=null;};const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const open=()=>{if(skip)return;close();const v=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value);if(v)cur=new Date(+v[1],+v[2]-1,1);pop=document.createElement('div');pop.className='cal';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose a date');render();inp.parentElement.appendChild(pop);};
+  const render=()=>{const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=fmt(new Date());let h='<header><button type="button" data-n="-1" aria-label="Previous month">‹</button><strong>'+cur.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</strong><button type="button" data-n="1" aria-label="Next month">›</button></header><div class="g">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<span>'+d+'</span>').join('');for(let i=0;i<first;i++)h+='<i></i>';for(let d=1;d<=days;d++){const v=fmt(new Date(y,m,d));h+='<button type="button" class="d'+(v===inp.value?' on':'')+(v===t?' today':'')+'" data-v="'+v+'">'+d+'</button>';}pop.innerHTML=h+'</div>';
+   pop.querySelectorAll('[data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();cur=new Date(y,m+ +b.dataset.n,1);render();});pop.querySelectorAll('.d').forEach(b=>b.onclick=()=>{inp.value=b.dataset.v;set(b.dataset.v);close();skip=true;inp.focus();setTimeout(()=>skip=false,50);});};
+  inp.addEventListener('focus',open);inp.addEventListener('click',open);inp.addEventListener('keydown',e=>{if(e.key==='Escape')close();});document.addEventListener('mousedown',e=>{if(pop&&!inp.parentElement.contains(e.target))close();});inp.addEventListener('input',()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(inp.value))set(inp.value);});}
+ function validate(){const fields=def.fields||[];let first=null;fields.forEach((f,i)=>{const box=app.querySelector('.f[data-i="'+i+'"]'),v=answers[f.id],empty=v==null||v===''||(Array.isArray(v)&&!v.length);let m='';
+   if(f.required&&empty)m='This question is required';
+   else if(!empty&&f.kind==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))m='Enter an email like name@example.com';
+   else if(!empty&&f.kind==='number'&&isNaN(Number(String(v).replace(/,/g,''))))m='Enter a number';
+   else if(!empty&&f.kind==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))m='Use the format YYYY-MM-DD';
+   else if(!empty&&f.kind==='url'&&!/^https?:\/\/\S+\.\S+/.test(v))m='Enter a full link starting with https://';
+   if(m){box.classList.add('err');box.querySelector('.msg').textContent=m;if(!first)first=box;}});
+  if(first){first.scrollIntoView({behavior:'smooth',block:'center'});(first.querySelector('input,textarea,button')||first).focus({preventScroll:true});}return !first;}
+ async function submit(e){e.preventDefault();if(app.querySelector('input[name=website]').value||Date.now()-started<1500){state('ok',def.confirmTitle||'Thank you',def.confirmation||'Your response has been recorded.');return;}
+  if(!validate())return;const btn=app.querySelector('.btn');btn.disabled=true;btn.textContent='Sending…';
+  const out={};(def.fields||[]).forEach(f=>{let v=answers[f.id];if(v==null||v==='')return;if(f.kind==='number')v=Number(String(v).replace(/,/g,''));if(typeof v==='string')v=v.trim().slice(0,5000);out[f.id]=v;});
+  const {error}=await supa.from('form_responses').insert({form_id:id,answers:out});
+  if(error){btn.disabled=false;btn.textContent=def.submitLabel||'Submit';const m=document.createElement('p');m.className='msg';m.style.color='var(--red)';m.textContent=/row-level|policy|violates/i.test(error.message)?'This form is no longer accepting responses.':'Your response could not be sent. Check your connection and try again.';app.querySelector('.actions').appendChild(m);return;}
+  state('ok',def.confirmTitle||'Thank you',def.confirmation||'Your response has been recorded.',def.allowAnother!==false?'<button class="btn ghost" type="button" onclick="location.reload()">Submit another response</button>':'');}
+})();
+</script>
+</body>
+</html>
