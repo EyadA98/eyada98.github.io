@@ -4022,6 +4022,12 @@ html:not(.dark) .kc-chip.p-med,html:not(.dark) .tl2-prio-pill.p-med{color:#8f4a1
 <style>
 #rtSummary .sc-n,#ntfSummary .sc-n{font-family:'Marcellus',Georgia,serif!important;font-weight:400;letter-spacing:.01em}
 </style>
+<style id="brand-final-toast">
+/* Brand guide: toast is bottom-centre, dark, 14px radius, in both themes (desktop; phones keep the top position above the tab bar) */
+@media (min-width:900px){.toast,html:not(.dark) .toast{top:auto;bottom:28px;left:50%;right:auto;transform:translate(-50%,14px);border-radius:14px;background:#1d1747;color:#ECE7FB;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 34px -10px rgba(13,9,38,.55);max-width:min(520px,90vw)}
+.toast.show,html:not(.dark) .toast.show{transform:translate(-50%,0)}}
+html:not(.dark) .toast{background:#1d1747;color:#ECE7FB;border:1px solid rgba(255,255,255,.08)}
+</style>
 </head>
 <body>
 <div id="splash"><div style="display:flex;flex-direction:column;align-items:center;gap:12px">
@@ -4448,8 +4454,35 @@ function _closePops(){ try{ tdSchedClose(); }catch(_){} try{ tdAsgClose(); }catc
 /* work held back while a dialog was open: changes from another tab, and a pending pull */
 function _afterModalClose(){ setTimeout(function(){ if(_modalOpen()) return; try{ if(_pendingIncoming){ var inc=_pendingIncoming; _pendingIncoming=null; data=fill(mergeHubData(data,inc)); _syncSettingsBaseline(); render(); } if(_pullPending){ _pullPending=false; pullHub(); } }catch(_){} },0); }
 
-function _hubReset(){_hubEpoch++;clearTimeout(_hubTimer);_hubFlight=null;_hubDirty=false;_hubPullRequested=false;_hubCloudAt=null;_hubRetry=0;_hubRetryAt=0;_hubSyncWarned=false;_hubBlocked=false;}
+function _hubReset(){_gdReady=null;_gdCache={};_gdPushed={};_hubEpoch++;clearTimeout(_hubTimer);_hubFlight=null;_hubDirty=false;_hubPullRequested=false;_hubCloudAt=null;_hubRetry=0;_hubRetryAt=0;_hubSyncWarned=false;_hubBlocked=false;}
 function _hubRetryable(e){return !e||!e.code||e.code==='57014'||/^(08|40|53|57)/.test(e.code)||/timeout|fetch|network|temporar/i.test(e.message||'');}
+
+/* ===== Grid storage (Phase 1) =====
+   Each Grids workbook lives in its own row of public.grid_docs, so saving one cell writes one
+   workbook instead of the whole workspace, and a pull downloads only workbooks that changed.
+   The hub row keeps a small reference ({__gd:1, at}) per workbook.
+   Safe by construction: if grid_docs does not exist yet (SQL not run) or any write fails,
+   the full workbook stays inside the hub row exactly as before. */
+var _gdReady=null,_gdCache={},_gdPushed={};
+function _gdHash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+":"+str.length;}
+async function _gdProbe(){if(_gdReady!==null)return _gdReady;try{var r=await supa.from("grid_docs").select("doc_id").limit(1);if(!r.error){_gdReady=true;}else{var t=(r.error.code||"")+" "+(r.error.message||"");_gdReady=/42P01|PGRST205|relation|does not exist|schema cache|Could not find/i.test(t)?false:null;}}catch(e){_gdReady=null;}return !!_gdReady;}
+async function _gdHydrate(uid,rec){
+ var g=rec&&rec.grids,sh=g&&g.sheets;if(!sh)return;
+ var stubs=Object.keys(sh).filter(function(id){return sh[id]&&sh[id].__gd;});if(!stubs.length)return;
+ if(!(await _gdProbe()))throw Object.assign(new Error("Grids storage is unavailable — retrying"),{code:"08000"});
+ var need=stubs.filter(function(id){var c=_gdCache[id];return !c||c.at!==sh[id].at;});
+ for(var i=0;i<need.length;i+=40){var part=need.slice(i,i+40);var r=await supa.from("grid_docs").select("doc_id,data,updated_at").eq("user_id",uid).in("doc_id",part);if(r.error)throw r.error;(r.data||[]).forEach(function(row){_gdCache[row.doc_id]={at:row.updated_at,data:row.data};_gdPushed[row.doc_id]=_gdHash(JSON.stringify(row.data));});}
+ stubs.forEach(function(id){var c=_gdCache[id];if(c&&c.data)sh[id]=JSON.parse(JSON.stringify(c.data));else{console.warn("Grids: workbook "+id+" not found in grid_docs; keeping this device's copy");delete sh[id];}});
+}
+async function _gdOffload(uid,payload,at){
+ var g=payload&&payload.grids,sh=g&&g.sheets;if(!sh)return;
+ if(!(await _gdProbe()))return;
+ var ids=Object.keys(sh).filter(function(id){return sh[id]&&!sh[id].__gd;}),rows=[],hashes={};
+ ids.forEach(function(id){var h=_gdHash(JSON.stringify(sh[id]));hashes[id]=h;if(_gdPushed[id]!==h||!_gdCache[id])rows.push({user_id:uid,doc_id:id,data:sh[id],updated_at:at});});
+ for(var i=0;i<rows.length;i+=10){var r=await supa.from("grid_docs").upsert(rows.slice(i,i+10),{onConflict:"user_id,doc_id"});if(r.error){console.warn("Grids: per-workbook save failed; saving inside the hub row instead",r.error);return;}}
+ rows.forEach(function(row){_gdPushed[row.doc_id]=hashes[row.doc_id];_gdCache[row.doc_id]={at:at,data:JSON.parse(JSON.stringify(row.data))};});
+ ids.forEach(function(id){var d=sh[id],c=_gdCache[id];if(!c)return;sh[id]={__gd:1,at:c.at,id:d.id||id,name:d.name||"",updated:d.updated||0,created:d.created||0,trashed:d.trashed||0,folder:d.folder||null};});
+}
 async function _hubSync(write){
  if(TEST_MODE){if(write)try{gridsNoteSync(true);}catch(_){}return;}
  if(!user||!supa)return;
@@ -4462,8 +4495,10 @@ async function _hubSync(write){
  const flight=(async()=>{
   try{
    _hubPullRequested=false;
+   if(!_hubDirty&&_hubCloudAt){const probe=await supa.from("hub").select("updated_at").eq("user_id",uid).limit(1);if(!active())return;if(probe.error)throw probe.error;const pr=probe.data&&probe.data[0];if(pr&&pr.updated_at===_hubCloudAt){_hubRetry=0;_hubRetryAt=0;_hubSyncWarned=false;try{gridsNoteSync(true);}catch(_){}return;}}
    const res=await supa.from("hub").select("data,updated_at").eq("user_id",uid).limit(1);
    if(!active())return;if(res.error)throw res.error;
+   if(res.data&&res.data[0]&&res.data[0].data){await _gdHydrate(uid,res.data[0].data);if(!active())return;}
    if(_modalOpen()){_pullPending=true;return;}
    const row=res.data&&res.data[0],rec=row&&row.data;
    if(row)_hubCloudAt=row.updated_at;
@@ -4476,6 +4511,7 @@ async function _hubSync(write){
    }else _hubDirty=true;
    if(_hubDirty){
     const snapshot=JSON.stringify(data),payload=JSON.parse(snapshot),at=new Date().toISOString();
+    await _gdOffload(uid,payload,at);if(!active())return;
     const saved=await supa.from("hub").upsert({user_id:uid,data:payload,updated_at:at},{onConflict:"user_id"});
     if(!active())return;if(saved.error)throw saved.error;
     _hubCloudAt=at;_hubDirty=JSON.stringify(data)!==snapshot;
@@ -8833,7 +8869,9 @@ function travelDigestRow(asText){
 async function loadTravel(){
   if(!user||!supa) return; var _uid=user.id;
   try{
+    if(travelUpdated&&window._travelDay===isoLocal(new Date())){const pr=await supa.from("trips").select("updated_at",{count:"exact"}).eq("user_id",_uid).order("updated_at",{ascending:false}).limit(1);if(!pr.error&&pr.data&&pr.data[0]&&pr.data[0].updated_at===travelUpdated&&pr.count===window._travelCount)return;}
     const {data:rows}=await supa.from("trips").select("data,updated_at").eq("user_id",_uid);
+    if(rows){window._travelCount=rows.length;window._travelDay=isoLocal(new Date());}
     if(!rows||!user||user.id!==_uid) return;   /* signed out / switched account while this was loading */
     var today=isoLocal(new Date());
     /* Travel deletes a trip by writing a tombstone ({__deleted:true}) rather than
@@ -8861,6 +8899,7 @@ async function loadTravel(){
 async function loadFinance(){
   if(!user||!supa) return; var _uid=user.id;
   try{
+    if(financeUpdated){const pr=await supa.from("boards").select("updated_at").eq("user_id",_uid).order("updated_at",{ascending:false}).limit(1);if(!pr.error&&pr.data&&pr.data[0]&&pr.data[0].updated_at===financeUpdated)return;}
     const {data:rows}=await supa.from("boards").select("data,updated_at").eq("user_id",_uid).order("updated_at",{ascending:false}).limit(1);
     if(!user||user.id!==_uid) return;
     const d=rows&&rows[0]&&rows[0].data; if(rows&&rows[0]&&rows[0].updated_at) financeUpdated=rows[0].updated_at; if(!d) return;
@@ -10681,6 +10720,18 @@ var GRIDS_VER="2026-10-13-report-polish-45";   /* bump when Grids changes so bro
 function gridsSrc(){ return (/\/grids\/[^\/]*$/i.test(location.pathname) ? "index.html" : "grids/index.html")+"?embed=1&v="+GRIDS_VER; }   /* the folder is "grids" (lowercase) — web hosts are case-sensitive */
 function gridsDB(){ return data.grids||{v:1,folders:{},sheets:{},deleted:{}}; }
 function _gridsOrigin(){ return (location.protocol!=="file:"&&location.origin&&location.origin!=="null")?location.origin:"*"; }   /* only our own site; "*" only when opened from disk */
+
+/* ===== Forms bridge (Phase 5) — Grids asks, the Workspace talks to Supabase ===== */
+async function _gridsForms(m){var reply=function(o){gridsPost(Object.assign({type:"grids:form:result",req:m.req,acct:m.acct},o));};
+ if(!user||!supa){reply({ok:false,error:"Sign in to your Workspace to publish forms."});return;}
+ try{
+  if(m.type==="grids:form:publish"){var f=m.form||{};var row={owner:user.id,doc_id:String(f.doc_id),tab_id:String(f.tab_id),definition:f.definition||{},is_open:f.is_open!==false,updated_at:new Date().toISOString()};
+   var r=await supa.from("forms").upsert(row,{onConflict:"owner,doc_id,tab_id"}).select("id,is_open").single();if(r.error)throw r.error;reply({ok:true,id:r.data.id,is_open:r.data.is_open});}
+  else if(m.type==="grids:form:pull"){var q=await supa.from("form_responses").select("id,answers,created_at").eq("form_id",m.formId).is("imported_at",null).order("created_at",{ascending:true}).limit(500);if(q.error)throw q.error;reply({ok:true,rows:q.data||[]});}
+  else if(m.type==="grids:form:ack"){var ids=(m.ids||[]).slice(0,500);if(ids.length){var u=await supa.from("form_responses").update({imported_at:new Date().toISOString()}).in("id",ids);if(u.error)throw u.error;}reply({ok:true});}
+  else if(m.type==="grids:form:count"){var c=await supa.from("form_responses").select("id",{count:"exact",head:true}).eq("form_id",m.formId).is("imported_at",null);if(c.error)throw c.error;reply({ok:true,count:c.count||0});}
+ }catch(e){var t=(e&&(e.code||"")+" "+(e.message||""))||"";reply({ok:false,error:/42P01|PGRST205|relation|does not exist|schema cache/i.test(t)?"Forms are not set up yet — run supabase/migrations/20261126_forms.sql in Supabase.":(e&&e.message)||"Request failed"});}
+}
 function gridsPost(msg){ try{ if(_gridsFrame&&_gridsFrame.contentWindow) _gridsFrame.contentWindow.postMessage(msg,_gridsOrigin()); }catch(e){} }
 function sizeGridsFrame(){ var f=document.getElementById("gridsFrame"); if(!f||_activeTab()!=="grids") return; if(document.documentElement.classList.contains("grids-focus")){ f.style.height=""; return; }
   var bleed=parseFloat(getComputedStyle(f).getPropertyValue("--gbleed"))||0;
@@ -10712,6 +10763,7 @@ window.addEventListener("message",function(e){ var f=document.getElementById("gr
   else if(m.type==="grids:links:request"&&m.acct===_gridsAcct()){ gridsPost({type:"grids:links:list",acct:m.acct,token:m.token,items:(data.tasks||[]).map(function(x){return {kind:"task",id:x.id,title:x.t||x.title||x.name||"Untitled task"};}).concat((data.notes||[]).map(function(x){return {kind:"note",id:x.id,title:x.title||x.name||"Untitled note"};}))}); }
   else if(m.type==="grids:link:open"&&m.acct===_gridsAcct()){ if(m.kind==="task"&&(data.tasks||[]).some(function(x){return x.id===m.id;})){go("tasks");openTask(m.id);}else if(m.kind==="note"&&(data.notes||[]).some(function(x){return x.id===m.id;})){go("notes");editNote(m.id);}else toast("Linked item is no longer available"); }
 
+  else if(/^grids:form:/.test(m.type)&&m.acct===_gridsAcct()){ _gridsForms(m); }
   else if(m.type==="grids:title"){ _gridsTitle={title:String(m.title||"Grids"),crumb:String(m.crumb||"Workspace")}; gridsApplyTitle(); }
   else if(m.type==="grids:toast"){ try{ toast(String(m.msg||"")); }catch(_){} }
   else if(m.type==="grids:toggleTheme"){ try{ toggleTheme(); }catch(_){} }
