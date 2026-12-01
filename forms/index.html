@@ -311,6 +311,49 @@ html[dir=rtl] .pvbadge{right:auto;left:10px}
 html[dir=rtl] input[type=email],html[dir=rtl] input[type=url],html[dir=rtl] input[type=tel]{direction:ltr;text-align:right}
 @media (max-width:560px){.welcome .in{padding:28px 22px}.welcome .wimg{height:180px}.T-paper .f,.T-paper .hero .in,.T-paper .sec{padding-left:20px;padding-right:20px}.T-band .wrap{padding-top:40px}}
 </style>
+
+<style id="fp-polish-1201">
+/* logos: always shown whole */
+:root{--logo-h:52px}
+body.LS-s{--logo-h:36px}body.LS-l{--logo-h:76px}
+img.logo,.hero img.logo,.hero.withcov img.logo,.L-split .side .cap img.logo,.T-band .hero img.logo,.H-overlay .hero .ovl img.logo{height:var(--logo-h)!important;width:auto!important;max-width:min(260px,72%)!important;object-fit:contain!important;border-radius:6px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;display:block}
+.hero.withcov img.logo,.T-band .hero img.logo{margin-top:calc(-1 * var(--logo-h) - 6px)!important}
+body.LF-frame img.logo,body.LF-frame .hero img.logo,body.LF-frame .L-split .side .cap img.logo,body.LF-frame .T-band .hero img.logo{background:#fff!important;padding:10px 14px!important;border-radius:14px!important;border:1px solid var(--border)!important;box-shadow:0 8px 22px -14px rgba(42,29,68,.5)!important;height:calc(var(--logo-h) + 20px)!important}
+body.LP-corner .hero img.logo,body.LP-corner .L-split .side .cap img.logo{display:none!important}
+img.logo.corner{position:fixed;top:18px;left:22px;z-index:20;height:calc(var(--logo-h) * .8)!important}
+[dir=rtl] img.logo.corner{left:auto;right:22px}
+.L-split img.logo.corner{filter:none}
+.center .hero img.logo{margin-left:auto!important;margin-right:auto!important}
+/* roomier question cards */
+.items{gap:18px!important}
+body:not(.T-paper) .f{padding:26px 28px!important;gap:12px!important}
+.f .lab,.f label.q{margin-bottom:2px}
+.actions{margin-top:22px}
+/* buttons: brand focus ring instead of the browser outline */
+.btn:focus{outline:none}
+.btn:focus-visible{outline:none!important;box-shadow:0 0 0 3px var(--ring)!important}
+/* welcome designs */
+.welcome .in{gap:16px}
+.welcome.wa-center .in{justify-items:center;text-align:center}
+.welcome.wa-center p{margin-inline:auto}
+.welcome.wa-center .meta,.welcome.wa-center .go{justify-content:center}
+.welcome.ws-s h1{font-size:clamp(1.5rem,4vw,1.95rem)}
+.welcome.ws-l h1{font-size:clamp(2.2rem,6vw,3.3rem);line-height:1.1}
+.welcome.ws-xl h1{font-size:clamp(2.6rem,8vw,4.4rem);line-height:1.04;letter-spacing:-.01em}
+.welcome.wl-full{background:transparent!important;border:0!important;box-shadow:none!important;min-height:min(78vh,720px);display:grid;align-content:center}
+.welcome.wl-full .in{padding:24px 8px}
+.welcome.wi-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.welcome.wi-side .wimg{order:2;height:auto;min-height:360px}
+.welcome.wi-side .in{align-content:center}
+.welcome.wi-bg{position:relative;display:grid}
+.welcome.wi-bg .wimg{position:absolute;inset:0;height:auto}
+.welcome.wi-bg .wimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,9,38,.15),rgba(13,9,38,.78))}
+.welcome.wi-bg .in{position:relative;min-height:420px;align-content:end}
+.welcome.wi-bg h1,.welcome.wi-bg p,.welcome.wi-bg .meta,.welcome.wi-bg .hint{color:#fff!important}
+.welcome.wi-bg.wl-full{border-radius:var(--r,18px);overflow:hidden}
+@media (max-width:720px){.welcome.wi-side{grid-template-columns:1fr}.welcome.wi-side .wimg{order:0;min-height:200px}}
+.foot{unicode-bidi:isolate;direction:ltr}
+</style>
 </head>
 <body>
 <div class="shell" id="shell"><aside class="side" id="side"></aside><main class="wrap"><div id="app" aria-live="polite"><div class="card" style="padding:28px"><div class="skel" style="width:60%;height:28px;margin-bottom:14px"></div><div class="skel" style="width:90%"></div></div></div><p class="foot">Powered by Eyad’s Workspace</p></main></div>
@@ -328,7 +371,7 @@ html[dir=rtl] input[type=email],html[dir=rtl] input[type=url],html[dir=rtl] inpu
  const PREVIEW=new URLSearchParams(location.search).has('preview');
  const id=new URLSearchParams(location.search).get('id');
  let PREFER=null,def=null,answers={},files={},started=Date.now(),pageIx=0,focusId=null,supa=null,sent=false,welcomed=false,pvScreen=null,lastScore=null;
- const AR={'Your answer':'إجابتك','Required':'مطلوب','This question is required':'هذا السؤال مطلوب','Please upload a file':'يرجى رفع ملف','Enter an email like name@example.com':'أدخل بريدًا مثل name@example.com','Enter a number':'أدخل رقمًا','Use the format YYYY-MM-DD':'استخدم الصيغة YYYY-MM-DD','Enter a full link starting with https://':'أدخل رابطًا كاملًا يبدأ بـ https://','Submit':'إرسال','Next':'التالي','Back':'السابق','OK':'موافق','press':'اضغط','Question':'السؤال','Page':'الصفحة','of':'من','Thank you':'شكرًا لك','Your response has been recorded.':'تم تسجيل إجابتك.','Submit another response':'إرسال إجابة أخرى','Upload a file':'ارفع ملفًا','Upload up to':'ارفع حتى','files':'ملفات','up to 10 MB each · or drop here':'حتى 10 ميغابايت لكل ملف · أو أفلته هنا','Any file':'أي ملف','Images':'صور','PDF':'PDF','Documents':'مستندات','Uploading':'جارٍ رفع','Sending…':'جارٍ الإرسال…','This form is closed':'هذا النموذج مغلق','It is no longer accepting responses.':'لم يعد يستقبل إجابات.','Form not found':'النموذج غير موجود','Check the link you were given.':'تحقق من الرابط الذي وصلك.','Powered by Eyad’s Workspace':'بدعم من مساحة عمل إياد','Yes':'نعم','No':'لا','Start':'ابدأ','Takes about':'يستغرق حوالي','min':'دقيقة','questions':'أسئلة','You scored':'نتيجتك','Correct answer':'الإجابة الصحيحة','Continue':'متابعة','Taking you there in':'سيتم تحويلك خلال','s':' ث','You’ve already responded':'لقد أرسلت إجابتك من قبل','Only one response is allowed.':'يُسمح بإجابة واحدة فقط.','This form has reached its limit':'اكتمل عدد الإجابات لهذا النموذج','No more responses can be accepted.':'لم يعد بالإمكان استقبال إجابات.','This form closed on':'أُغلق هذا النموذج في','already been used':'سبق استخدامه','Could not load the form':'تعذر تحميل النموذج','Check your connection and try again.':'تحقق من اتصالك وحاول مرة أخرى.','Your response could not be sent. Check your connection and try again.':'تعذر إرسال إجابتك. تحقق من اتصالك وحاول مرة أخرى.','This form is no longer accepting responses.':'لم يعد هذا النموذج يستقبل إجابات.','Start over':'البدء من جديد'};
+ const AR={'Your answer':'إجابتك','Required':'مطلوب','This question is required':'هذا السؤال مطلوب','Please upload a file':'يرجى رفع ملف','Enter an email like name@example.com':'أدخل بريدًا مثل name@example.com','Enter a number':'أدخل رقمًا','Use the format YYYY-MM-DD':'استخدم الصيغة YYYY-MM-DD','Enter a full link starting with https://':'أدخل رابطًا كاملًا يبدأ بـ https://','Submit':'إرسال','Next':'التالي','Back':'السابق','OK':'موافق','press':'اضغط','Question':'السؤال','Page':'الصفحة','of':'من','Thank you':'شكرًا لك','Your response has been recorded.':'تم تسجيل إجابتك.','Submit another response':'إرسال إجابة أخرى','Upload a file':'ارفع ملفًا','Upload up to':'ارفع حتى','files':'ملفات','up to 10 MB each · or drop here':'حتى 10 ميغابايت لكل ملف · أو أفلته هنا','Any file':'أي ملف','Images':'صور','PDF':'PDF','Documents':'مستندات','Uploading':'جارٍ رفع','Sending…':'جارٍ الإرسال…','This form is closed':'هذا النموذج مغلق','It is no longer accepting responses.':'لم يعد يستقبل إجابات.','Form not found':'النموذج غير موجود','Check the link you were given.':'تحقق من الرابط الذي وصلك.','Yes':'نعم','No':'لا','Start':'ابدأ','Takes about':'يستغرق حوالي','min':'دقيقة','questions':'أسئلة','You scored':'نتيجتك','Correct answer':'الإجابة الصحيحة','Continue':'متابعة','Taking you there in':'سيتم تحويلك خلال','s':' ث','You’ve already responded':'لقد أرسلت إجابتك من قبل','Only one response is allowed.':'يُسمح بإجابة واحدة فقط.','This form has reached its limit':'اكتمل عدد الإجابات لهذا النموذج','No more responses can be accepted.':'لم يعد بالإمكان استقبال إجابات.','This form closed on':'أُغلق هذا النموذج في','already been used':'سبق استخدامه','Could not load the form':'تعذر تحميل النموذج','Check your connection and try again.':'تحقق من اتصالك وحاول مرة أخرى.','Your response could not be sent. Check your connection and try again.':'تعذر إرسال إجابتك. تحقق من اتصالك وحاول مرة أخرى.','This form is no longer accepting responses.':'لم يعد هذا النموذج يستقبل إجابات.','Start over':'البدء من جديد'};
  const isAR=()=>!!def&&def.lang==='ar';
  const T=k=>isAR()&&AR[k]?AR[k]:k;
  let _arFont=false;function applyLang(){const ar=isAR();root.lang=ar?'ar':'en';root.dir=ar?'rtl':'ltr';if(ar&&!_arFont){_arFont=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';document.head.appendChild(l);}const ft=document.querySelector('.foot');if(ft)ft.textContent=T('Powered by Eyad’s Workspace');}
@@ -373,7 +416,7 @@ html[dir=rtl] input[type=email],html[dir=rtl] input[type=url],html[dir=rtl] inpu
  const shade=(h,k)=>'#'+[0,2,4].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*k)))).map(v=>v.toString(16).padStart(2,'0')).join('');
  function customAcc(hex){const h=hex.replace('#','');const L=lum(h);return ['#'+h,'linear-gradient(120deg,'+shade(h,.78)+',#'+h+')',L>.45?'#2a1d44':'#fff',shade(h,.62),shade(h,1.35)];}
  const okHex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''));
- function applyStyle(){const st=def.style||{};const a=st.accent==='custom'&&okHex(st.accentHex)?customAcc(st.accentHex):(ACCENTS[st.accent]||ACCENTS.lavender);const S=root.style;S.setProperty('--acc',a[0]);S.setProperty('--grad',a[1]);S.setProperty('--on',a[2]);S.setProperty('--ink',a[3]);
+ function applyStyle(){const st=def.style||{};try{const B=document.body;['LS-s','LS-m','LS-l','LF-frame','LF-plain','LP-title','LP-corner','LP-both'].forEach(c=>B.classList.remove(c));B.classList.add('LS-'+(st.logoSize||'m'),'LF-'+(st.logoFrame||'plain'),'LP-'+(st.logoPlace||'title'));let cl=document.getElementById('cornerLogo');const want=st.logo&&(st.logoPlace==='corner'||st.logoPlace==='both');if(want){if(!cl){cl=document.createElement('img');cl.id='cornerLogo';cl.className='logo corner';cl.alt='';document.body.appendChild(cl);}if(cl.getAttribute('src')!==st.logo)cl.src=st.logo;}else if(cl)cl.remove();}catch(e){}const a=st.accent==='custom'&&okHex(st.accentHex)?customAcc(st.accentHex):(ACCENTS[st.accent]||ACCENTS.lavender);const S=root.style;S.setProperty('--acc',a[0]);S.setProperty('--grad',a[1]);S.setProperty('--on',a[2]);S.setProperty('--ink',a[3]);
   const hx=a[0].replace('#','');const rgb=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)).join(',');S.setProperty('--soft','rgba('+rgb+',.14)');S.setProperty('--ring','rgba('+rgb+',.26)');
   root.dataset.mode=st.mode==='auto'&&PREFER?PREFER:(st.mode||'light');if(root.dataset.mode==='dark'||(root.dataset.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))S.setProperty('--ink',a[4]);else S.setProperty('--ink',a[3]);
   const th=st.theme&&st.theme!=='brand'?st.theme:'';const BS=document.body.style;['--r','--ri','--hf','--hw','--hl'].forEach(k=>{BS.removeProperty(k);S.removeProperty(k);});if(st.radius||!th){const R={round:['18px','12px'],soft:['10px','8px'],sharp:['4px','4px']}[st.radius||'round']||['18px','12px'];BS.setProperty('--r',R[0]);BS.setProperty('--ri',R[1]);}
@@ -403,8 +446,9 @@ html[dir=rtl] input[type=email],html[dir=rtl] input[type=url],html[dir=rtl] inpu
   if(st.header==='overlay')return '<header class="card hero"><div class="ovl"'+(cov?' style="background-image:url(&quot;'+esc(cov)+'&quot;)"':'')+'><div class="in">'+(st.logo?'<img class="logo" src="'+esc(st.logo)+'" alt="">':'')+'<h1>'+esc(def.title||'Form')+'</h1>'+(def.description?'<p class="desc">'+esc(def.description)+'</p>':'')+req+'</div></div></header>';
   return '<header class="card hero '+(cov?'withcov':'nocov')+'">'+(cov?'<div class="cov '+(st.coverH||'m')+'" style="background-image:url(&quot;'+esc(cov)+'&quot;)"></div>':'')+'<div class="in">'+(st.logo?'<img class="logo" src="'+esc(st.logo)+'" alt="">':'')+'<h1>'+esc(def.title||'Form')+'</h1>'+(def.description?'<p class="desc">'+esc(def.description)+'</p>':'')+req+'</div></header>';}
  function welcomeHTML(){const w=def.welcome||{},n=(def.fields||[]).filter(x=>isQ(x)&&!(x.hidden&&prefilled.has(x.id))).length,mins=Math.max(1,Math.round(n*0.35));
-  return '<section class="card welcome">'+(w.image?'<div class="wimg" style="background-image:url(&quot;'+esc(w.image)+'&quot;)"></div>':'')+'<div class="in">'+((def.style||{}).logo&&!w.image?'<img class="logo" src="'+esc(def.style.logo)+'" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover">':'')+'<h1>'+pipe(w.title||def.title||'Form')+'</h1>'+((w.text||def.description)?'<p>'+pipe(w.text||def.description)+'</p>':'')
-   +'<div class="meta"><span>'+SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+T('Takes about')+' '+mins+' '+T('min')+'</span><span>'+SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')+n+' '+T('questions')+'</span></div>'
+  const wc=' wl-'+(w.layout||'card')+' wa-'+(w.align||'left')+' ws-'+(w.size||'m')+(w.image?' wi-'+(w.imgPos||'top'):'');const showLogo=(def.style||{}).logo&&w.logo!=='off'&&(def.style.logoPlace||'title')!=='corner';
+  return '<section class="card welcome'+wc+'">'+(w.image?'<div class="wimg" style="background-image:url(&quot;'+esc(w.image)+'&quot;)"></div>':'')+'<div class="in">'+(showLogo?'<img class="logo" src="'+esc(def.style.logo)+'" alt="">':'')+'<h1>'+pipe(w.title||def.title||'Form')+'</h1>'+((w.text||def.description)?'<p>'+pipe(w.text||def.description)+'</p>':'')
+   +(w.meta==='off'?'':'<div class="meta"><span>'+SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+T('Takes about')+' '+mins+' '+T('min')+'</span><span>'+SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')+n+' '+T('questions')+'</span></div>')
    +'<div class="go"><button class="btn" type="button" id="wgo">'+esc(w.button||T('Start'))+ICON.next+'</button><span class="hint">'+T('press')+' <kbd>Enter ↵</kbd></span></div></div></section>';}
  let _wk=null;function showWelcome(){applyStyle();side.innerHTML='';app.innerHTML=welcomeHTML();const b=document.getElementById('wgo');if(_wk)document.removeEventListener('keydown',_wk);const go=()=>{welcomed=true;document.removeEventListener('keydown',_wk);_wk=null;draw();window.scrollTo(0,0);};_wk=e=>{if(e.key==='Enter'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();go();}};b.onclick=go;document.addEventListener('keydown',_wk);if(!PREVIEW)setTimeout(()=>b.focus({preventScroll:true}),60);}
  function draw(keepScroll){if(!def)return;applyLang();if((def.welcome||{}).on&&!welcomed&&(!PREVIEW||pvScreen==='welcome')){showWelcome();return;}if(PREVIEW&&pvScreen==='thanks'){applyStyle();done(true);return;}applyStyle();const st=def.style||{},P=pages();if(pageIx>=P.length)pageIx=P.length-1;if(pageIx<0)pageIx=0;const pg=P[pageIx]||[],multi=P.length>1;
@@ -475,7 +519,7 @@ html[dir=rtl] input[type=email],html[dir=rtl] input[type=url],html[dir=rtl] inpu
  /* ---------- start ---------- */
  if(PREVIEW){document.body.insertAdjacentHTML('beforeend','<span class="pvbadge">Preview</span>');
   window.addEventListener('message',e=>{if(e.source!==window.parent)return;if(location.protocol!=='file:'&&e.origin!==location.origin)return;const m=e.data||{};
-   if(m.type==='bvf:def'){const first=!def;def=m.def||{};PREFER=m.prefer||null;pvScreen=m.screen||null;if(pvScreen!=='welcome')welcomed=true;else welcomed=false;const y=window.scrollY;if(m.focus){const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.focus));if(k>=0&&(def.style||{}).paging!=='single')pageIx=k;}focusId=m.focus||null;draw(true);if(m.top)window.scrollTo(0,0);else if(!first&&!m.jump)window.scrollTo(0,y);if(m.jump&&focusId)markFocus(focusId,true);}
+   if(m.type==='bvf:def'){let _j='';try{_j=JSON.stringify([m.def,m.screen,m.focus,m.prefer,!!m.top]);}catch(_){}if(_j&&_j===window.__lastPv&&!m.jump)return;window.__lastPv=_j;const first=!def;def=m.def||{};PREFER=m.prefer||null;pvScreen=m.screen||null;if(pvScreen!=='welcome')welcomed=true;else welcomed=false;const y=window.scrollY;if(m.focus){const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.focus));if(k>=0&&(def.style||{}).paging!=='single')pageIx=k;}focusId=m.focus||null;draw(true);if(m.top)window.scrollTo(0,0);else if(!first&&!m.jump)window.scrollTo(0,y);if(m.jump&&focusId)markFocus(focusId,true);}
    else if(m.type==='bvf:focus'){const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.id));if(k>=0&&k!==pageIx&&(def.style||{}).paging!=='single'){pageIx=k;draw(true);}markFocus(m.id,true);}});
   window.parent.postMessage({type:'bvf:ready'},location.protocol==='file:'?'*':location.origin);return;}
  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){state('warn','Form not found','Check the link you were given.');return;}
