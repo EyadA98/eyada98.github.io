@@ -10646,7 +10646,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
    if(x.when&&x.when.rules&&x.when.rules.length){const r=cleanRules(x.when.rules,ids);if(r.length)o.when={match:x.when.match||'all',rules:r};}return o;})};}
  /* ---------- saving: one quiet save after a pause, never on every keystroke ---------- */
  let saveT=0;function persist(){S.saving=true;setSaveState();clearTimeout(saveT);saveT=setTimeout(()=>{const go=()=>{try{save();}catch(e){}S.saving=false;setSaveState();};window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):go();},1800);schedulePreview();}
- function setSaveState(){const el=document.getElementById('bvfsSv');if(el){el.className='sv'+(S.saving?' busy':'');el.innerHTML='<i></i>'+(S.saving?'Saving…':'All changes saved');}}
+ function setSaveState(){const el=document.getElementById('bvfsSv');if(el){el.className='sv'+(S.saving?' busy':'');el.innerHTML='<i></i>'+(S.saving?'Saving…':'Saved');}}
  function structural(){S.structural=true;}
  /* ---------- bridge to the Workspace ---------- */
  function ask(type,payload,ms){if(!EMBED)return Promise.reject(new Error('Open Grids from your Workspace to do this.'));return new Promise((res,rej)=>{const req='s'+Date.now()+Math.random().toString(36).slice(2,6);const on=e=>{const m=e.data||{};if(m.type!=='grids:form:result'||m.req!==req)return;window.removeEventListener('message',on);m.ok?res(m):rej(new Error(m.error||'Request failed'));};window.addEventListener('message',on);window.parent.postMessage(Object.assign({type,req,acct:_acct},payload),_hubOrigin());setTimeout(()=>{window.removeEventListener('message',on);rej(new Error('The Workspace did not answer — check your connection.'));},ms||20000);});}
@@ -10656,9 +10656,10 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
     const r=await ask('grids:form:asset',{file:blob,name},60000);res(r.url);}catch(e){toast(e.message);rej(e);}};inp.click();});}
  /* ---------- markup ---------- */
  function status(){const f=F();return f.id?(f.is_open===false?'closed':'live'):'draft';}
- function topHTML(){const f=F(),st=status(),n=S.pending||0;return '<div class="bvfs-id"><button class="bvfs-back" data-act="close" aria-label="Back to the sheet" title="Back to the sheet (Esc)">'+UI.back+'</button><span class="ic">'+UI.form+'</span><div class="tt"><small><button type="button" class="bvfs-crumb" data-act="allforms" title="All forms on this tab">'+esc(S.sh.name)+' · '+formsOf(S.sh).length+' '+(formsOf(S.sh).length===1?'form':'forms')+'</button><span class="sv" id="bvfsSv"><i></i>All changes saved</span></small><strong id="bvfsTitle">'+esc(f.title||'Untitled form')+'</strong></div><span class="bvfs-pill '+st+'"><i></i>'+(st==='live'?'Accepting responses':st==='closed'?'Closed':'Draft')+'</span></div>'
-  +'<nav class="bvfs-tabs" aria-label="Form sections">'+[['questions','Questions'],['design','Design'],['settings','Settings'],['responses','Responses']].map(([k,l])=>'<button data-tab="'+k+'" class="'+(S.tab===k?'on':'')+'" aria-pressed="'+(S.tab===k)+'">'+l+(k==='responses'&&n?'<span class="n">'+n+'</span>':'')+'</button>').join('')+'</nav>'
-  +'<div class="bvfs-acts"><button class="btn sec bvfs-pvbtn'+(S.pvOpen?' pri':'')+'" data-act="pvtoggle" aria-pressed="'+!!S.pvOpen+'">'+UI.eye+(S.pvOpen?'Edit':'Preview')+'</button>'+(f.id?'<button class="btn sec" data-act="open" title="Open the live form">'+UI.open+'</button><button class="btn sec" data-act="copy">Copy link</button>':'')+'<button class="btn pri" data-act="publish">'+(f.id?'Update form':'Publish')+'</button></div>';}
+ function topHTML(){const f=F(),st=status(),n=S.pending||0;S.seen=S.seen||{};S.seen[S.tab]=1;const steps=[['questions','Build'],['design','Design'],['settings','Settings'],['share','Share']];
+  return '<div class="bvfs-id"><button class="bvfs-back" data-act="close" aria-label="Back to the sheet" title="Back to the sheet (Esc)">'+UI.back+'</button><span class="ic">'+UI.form+'</span><div class="tt"><strong id="bvfsTitle">'+esc(f.title||'Untitled form')+'</strong><small><span class="bvfs-st '+st+'"><i></i>'+(st==='live'?'Live':st==='closed'?'Closed':'Draft')+'</span><span class="sv" id="bvfsSv"><i></i>Saved</span></small></div></div>'
+  +'<nav class="bvfs-tabs bvfs-steps" aria-label="Form steps">'+steps.map(([k,l],i)=>{const done=S.seen[k]&&S.tab!==k;return '<button data-tab="'+k+'" class="'+(S.tab===k?'on':'')+(done?' done':'')+'" aria-pressed="'+(S.tab===k)+'"><i>'+(done?'✓':i+1)+'</i>'+l+'</button>';}).join('')+'<span class="sep" aria-hidden="true"></span><button data-tab="responses" class="'+(S.tab==='responses'?'on':'')+'" aria-pressed="'+(S.tab==='responses')+'">Responses'+(n?'<span class="n">'+n+'</span>':'')+'</button></nav>'
+  +'<div class="bvfs-acts"><button class="btn sec bvfs-pvbtn" data-act="pvfull" title="Open the form as visitors see it">'+UI.eye+'Preview</button><button class="btn sec bvfs-morebtn" data-act="more" aria-label="More actions" aria-haspopup="menu" title="More">'+SV('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')+'</button><button class="btn pri" data-act="publish">'+(f.id?'Update form':'Publish')+'</button></div>';}
  function numOf(x){return F().fields.filter(isQ).indexOf(x)+1;}
  function hasLogic(x){return !!((x.when&&x.when.rules&&x.when.rules.length)||(x.jumps&&x.jumps.length));}
  function sample(x){if(x.kind==='choice'||x.kind==='multi')return (x.options||[]).slice(0,4).map(esc).join(' · ')+((x.options||[]).length>4?' · …':'')||'No options yet';return {text:'Short answer',long:'Long answer',number:'Number',date:'Day, month, year',yesno:'Yes · No',email:'name@example.com',phone:'Phone number',url:'https://…',rating:'1 to 5 stars',file:'File upload · '+(x.maxFiles||1)+' max'}[x.kind]||'';}
@@ -10702,10 +10703,26 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
     +((f.style.paging||'single')==='single'&&J.length?'<p class="note">Jumps work when the form shows one question or one section at a time. <a data-act="gopaging">Change in Design</a></p>':'')+'</div>';}
   return h+'</div>';}
  function headHTML(){const f=F(),st=f.style;return '<section class="bvfs-card head '+(st.cover?'withcov':'nocov')+'">'+(st.cover?'<div class="cov" style="background-image:url(&quot;'+escAttr(st.cover)+'&quot;)"><button class="btn sm" data-act="cover">Change cover</button></div>':'')+'<div class="hin">'+(st.logo?'<img class="logo" src="'+escAttr(st.logo)+'" alt="">':'')+'<input class="bvfs-title" data-k="title" value="'+escAttr(f.title||'')+'" placeholder="Untitled form" aria-label="Form title"><textarea class="bvfs-desc" data-k="description" rows="1" placeholder="Form description" aria-label="Form description">'+esc(f.description||'')+'</textarea>'+(!st.cover||!st.logo?'<div class="hacts">'+(!st.cover?'<button class="btn sm" data-act="cover">'+IC.image+'Add cover</button>':'')+(!st.logo?'<button class="btn sm" data-act="logo">Add logo</button>':'')+'</div>':'')+'</div></section>';}
- function listHTML(){const f=F();let h=headHTML();if(!f.fields.length)h+='<section class="bvfs-card bvfs-empty"><strong>Start with a question</strong><p>Each question becomes a column in “'+esc(S.sh.name)+'”, and every response a new row.</p></section>';
-  h+=f.fields.map(cardHTML).join('');h+='<div class="bvfs-addrow"><button class="btn pri" data-act="addmenu">'+UI.plus+'Add question</button><button class="btn" data-act="colmenu">'+UI.col+'From a column</button>'+(S.menu==='add'?typeMenu('add'):S.menu==='cols'?colsMenu():'')+'</div>';return h;}
+ function welcomeCard(){const f=F(),w=f.welcome||{};if(!w.on)return '';return '<section class="bvfs-card scr wel" id="bvfsWelcome"><div class="scr-tag"><b>Welcome screen</b><span>Shown before the form</span><button type="button" class="lnk" data-act="welcomeoff">Hide</button></div><input class="bvfs-wt" data-p="welcome.title" value="'+escAttr(w.title||'')+'" placeholder="'+escAttr(f.title||'Welcome')+'" aria-label="Welcome title"><textarea class="bvfs-desc" data-p="welcome.text" rows="1" placeholder="'+escAttr(f.description||'What this form is about')+'" aria-label="Welcome text">'+esc(w.text||'')+'</textarea><div class="scr-btn"><input class="bvfs-btnin" data-p="welcome.button" value="'+escAttr(w.button||'')+'" placeholder="Start" aria-label="Start button text"><span class="hint">Click to rename</span></div></section>';}
+ function thanksCard(){const f=F();return '<div class="bvfs-submitrow"><input class="bvfs-btnin" data-k="submitLabel" value="'+escAttr(f.submitLabel||'Submit')+'" aria-label="Submit button text"><span class="hint">Click to rename the button</span></div><section class="bvfs-card scr thx" id="bvfsThanks"><div class="scr-tag"><b>Thank-you screen</b><span>Shown after sending</span></div><input class="bvfs-wt" data-k="confirmTitle" value="'+escAttr(f.confirmTitle||'Thank you')+'" aria-label="Thank-you title"><textarea class="bvfs-desc" data-k="confirmation" rows="1" placeholder="Your response has been recorded." aria-label="Thank-you message">'+esc(f.confirmation||'')+'</textarea></section>';}
+ function listHTML(){const f=F();let h=welcomeCard()+headHTML();if(!f.fields.length)h+='<section class="bvfs-card bvfs-empty"><strong>Start with a question</strong><p>Each question becomes a column in “'+esc(S.sh.name)+'”, and every response a new row.</p></section>';
+  h+=f.fields.map(cardHTML).join('');h+='<div class="bvfs-addrow"><button class="btn pri" data-act="addmenu">'+UI.plus+'Add question</button><button class="btn" data-act="colmenu">'+UI.col+'From a column</button>'+(S.menu==='add'?typeMenu('add'):S.menu==='cols'?colsMenu():'')+'</div>'+thanksCard();return h;}
  function railHTML(){return '<button class="pri" data-act="railadd" data-tip="Add question" aria-label="Add question">'+UI.plus+'</button><button data-act="railcols" data-tip="Add from a column" aria-label="Add from a column">'+UI.col+'</button><button data-act="railsec" data-tip="Add title & description" aria-label="Add title and description">'+IC.section+'</button><button data-act="railimg" data-tip="Add image" aria-label="Add image">'+IC.image+'</button>'+(S.menu==='rail'?typeMenu('add',null,'rail'):S.menu==='railcols'?colsMenu('rail'):'');}
- function prevHTML(){return '<div class="bvfs-prevbar"><small><i></i>Live preview</small><div class="bvfs-dev"><button data-dev="desk" class="'+(S.dev==='desk'?'on':'')+'" aria-label="Desktop preview">'+UI.desk+'</button><button data-dev="phone" class="'+(S.dev==='phone'?'on':'')+'" aria-label="Phone preview">'+UI.phone+'</button></div></div><div class="bvfs-prevbody"><div class="bvfs-frame '+S.dev+'" id="bvfsFrame"><iframe id="bvfsIframe" title="Form preview" src="'+escAttr(previewURL())+'"></iframe></div></div>';}
+ function outlineInner(){const f=F(),w=f.welcome||{};let n=0;let h='<div class="h">Form</div><div class="ol scr'+(w.on?'':' off')+'" data-ol="welcome" role="button" tabindex="0"><i>'+UI.eye+'</i><span class="t">Welcome screen</span><span class="olsw'+(w.on?' on':'')+'" data-act="welcometoggle" role="switch" aria-checked="'+!!w.on+'" title="'+(w.on?'Hide':'Show')+' the welcome screen"></span></div>';
+  f.fields.forEach(x=>{const q=isQ(x);const lab=x.kind==='section'?(x.label||'Untitled section'):x.kind==='image'?(x.caption||'Image'):(x.label||'Untitled question');h+='<div class="ol'+(S.active===x.id?' on':'')+(q?'':' blk')+'" data-ol="'+escAttr(x.id)+'" role="button" tabindex="0"><i>'+(q?(++n):(x.kind==='section'?IC.section:IC.image))+'</i><span class="t">'+esc(lab)+'</span>'+(x.required?'<b>*</b>':'')+'</div>';});
+  return h+'<div class="ol scr" data-ol="thanks" role="button" tabindex="0"><i>✓</i><span class="t">Thank-you screen</span></div><button type="button" class="ol-add" data-act="oladd">'+UI.plus+'Add question</button>';}
+ function outlineHTML(){return '<aside class="bvfs-outline" id="bvfsOutline" aria-label="Form outline">'+outlineInner()+'</aside>';}
+ function drawOutline(){const o=document.getElementById('bvfsOutline');if(o)o.innerHTML=outlineInner();}
+ function accHexOf(st){return st.accent==='custom'&&/^#[0-9a-f]{6}$/i.test(st.accentHex||'')?st.accentHex:({lavender:'#817eff',midnight:'#4a38b5',peach:'#f08a7e',mint:'#2f9e8f',rose:'#c4567f'})[st.accent]||'#817eff';}
+ function canvasDark(st){return st.mode==='dark'||(st.mode==='auto'&&document.documentElement.classList.contains('dark'));}
+ function canvasCls(){const st=F().style;return 'bvfs-canvas th-'+(st.theme||'brand')+' md-'+(canvasDark(st)?'dark':'light')+' rd-'+(st.radius||'round')+' ft-'+(st.font||'classic')+' al-'+(st.align||'left')+' ly-'+(st.layout||'classic')+(st.numbers===false?' nonum':'')+(st.logoFrame==='frame'?' lf':'');}
+ function canvasVars(){const st=F().style,a=accHexOf(st),dk=canvasDark(st),h=a.replace('#',''),rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(','),bt=st.bgType||'theme';const page=dk?'#120e30':({classic:'color-mix(in srgb,'+a+' 12%,#fff)',paper:'#f6f2ea',outline:'#ffffff',soft:'linear-gradient(160deg,#fdf1ef,#f1effe)'})[st.theme]||'#f4f1fb';
+  let bg=bt==='color'&&st.bgColor?st.bgColor:bt==='image'&&st.bgImage?'linear-gradient(rgba(0,0,0,'+(st.bgDim??0.4)+'),rgba(0,0,0,'+(st.bgDim??0.4)+')),url(&quot;'+escAttr(st.bgImage)+'&quot;) center/cover':bt==='gradient'?'radial-gradient(900px 420px at 0 0,rgba('+rgb+',.22),transparent 60%),radial-gradient(800px 400px at 100% 0,rgba(255,179,171,.24),transparent 60%),'+(dk?'#120e30':'#f7f4fc'):page;
+  if((st.theme==='band')&&bt==='theme')bg='linear-gradient(180deg,'+a+' 0,'+a+' 210px,'+(dk?'#120e30':'#f4f1fb')+' 210px)';
+  return '--fa:'+a+';--fa-rgb:'+rgb+';--lh:'+({s:36,m:52,l:76})[st.logoSize||'m']+'px;background:'+bg;}
+ function canvasHTML(){return '<div class="'+canvasCls()+'" id="bvfsCanvas" style="'+canvasVars()+'"><div class="bvfs-col" id="bvfsCol">'+listHTML()+'</div></div>';}
+ function scroller(){return document.getElementById('bvfsCanvas')||document.getElementById('bvfsEdit');}
+ function prevHTML(){return '<div class="bvfs-prevbar"><small><i></i>Live preview</small><button class="btn sec bvfs-pvclose" data-act="pvclose">'+UI.x+'Close preview</button><div class="bvfs-dev"><button data-dev="desk" class="'+(S.dev==='desk'?'on':'')+'" aria-label="Desktop preview">'+UI.desk+'</button><button data-dev="phone" class="'+(S.dev==='phone'?'on':'')+'" aria-label="Phone preview">'+UI.phone+'</button></div></div><div class="bvfs-prevbody"><div class="bvfs-frame '+S.dev+'" id="bvfsFrame"><iframe id="bvfsIframe" title="Form preview" src="'+escAttr(previewURL())+'"></iframe></div></div>';}
  /* ---------- render: shell once, regions on demand ---------- */
  function root(){return document.getElementById('bvfs');}
  function build(){let el=root();if(el)el.remove();el=document.createElement('div');el.id='bvfs';el.className='bvfs';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Form builder');
@@ -10715,21 +10732,22 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   S.pvReady=false;clearTimeout(S.pvT);S.pvT=setTimeout(()=>{if(!S.pvReady){const fr=document.getElementById('bvfsFrame');if(fr&&!fr.querySelector('.miss'))fr.insertAdjacentHTML('beforeend','<div class="miss"><div><strong>Preview unavailable</strong><p>Upload <b>forms/index.html</b> to your site to see the live preview here.</p></div></div>');}},6000);
   drawTop();drawMain();watchPv();}
  function drawTop(){const t=document.getElementById('bvfsTop');if(t){t.innerHTML=topHTML();setSaveState();}}
- function drawMain(){const m=document.getElementById('bvfsMain'),ed=document.getElementById('bvfsEdit');if(!m)return;const single=S.tab==='responses';m.classList.toggle('single',single);root().classList.toggle('single-tab',single);m.classList.toggle('pv',!!S.pvOpen&&!single);
-  const _keep=ed._bvTab===S.tab?ed.scrollTop:0;ed._bvTab=S.tab;ed.innerHTML=S.tab==='questions'?'<div class="bvfs-stage"><div class="bvfs-col" id="bvfsCol">'+listHTML()+'</div><nav class="bvfs-rail" id="bvfsRail" aria-label="Add to the form">'+railHTML()+'</nav></div>':S.tab==='design'?designHTML():S.tab==='settings'?settingsHTML():responsesHTML();
-  autoGrow(ed);if(_keep)ed.scrollTop=_keep;}
- function drawList(){const c=document.getElementById('bvfsCol');if(c){c.innerHTML=listHTML();autoGrow(c);}const r=document.getElementById('bvfsRail');if(r)r.innerHTML=railHTML();}
+ function drawMain(){const m=document.getElementById('bvfsMain'),ed=document.getElementById('bvfsEdit');if(!m)return;const single=S.tab==='responses',pv=S.tab==='settings'||S.tab==='share';m.classList.toggle('single',single);root().classList.toggle('single-tab',single);m.classList.toggle('pv',false);m.classList.toggle('withpv',pv);root().dataset.stab=S.tab;
+  const same=ed._bvTab===S.tab,cv=document.getElementById('bvfsCanvas'),dp=document.getElementById('bvfsDp'),k1=same?ed.scrollTop:0,k2=same&&cv?cv.scrollTop:0,k3=same&&dp?dp.scrollTop:0;ed._bvTab=S.tab;
+  ed.innerHTML=S.tab==='questions'?'<div class="bvfs-stage build">'+outlineHTML()+canvasHTML()+'<nav class="bvfs-rail" id="bvfsRail" aria-label="Add to the form">'+railHTML()+'</nav></div>':S.tab==='design'?'<div class="bvfs-stage design">'+outlineHTML()+canvasHTML()+'<aside class="bvfs-dpanel" id="bvfsDp" aria-label="Design">'+designPanelHTML()+'</aside></div>':S.tab==='settings'?settingsHTML():S.tab==='share'?shareHTML():responsesHTML();
+  autoGrow(ed);if(k1)ed.scrollTop=k1;const cv2=document.getElementById('bvfsCanvas');if(cv2&&k2)cv2.scrollTop=k2;const dp2=document.getElementById('bvfsDp');if(dp2&&k3)dp2.scrollTop=k3;if(S.tab==='share')drawQr();}
+ function drawList(){const c=document.getElementById('bvfsCol');if(c){c.innerHTML=listHTML();autoGrow(c);}drawOutline();const r=document.getElementById('bvfsRail');if(r)r.innerHTML=railHTML();}
  function drawCard(id){const el=document.querySelector('#bvfsCol [data-q="'+CSS.escape(id)+'"]'),x=item(id);if(!el||!x)return;const t=document.createElement('div');t.innerHTML=cardHTML(x);const n=t.firstElementChild;el.replaceWith(n);autoGrow(n);}
  function drawAdd(){const a=document.querySelector('#bvfsCol .bvfs-addrow');if(a){const t=document.createElement('div');t.innerHTML=listHTML();a.replaceWith(t.querySelector('.bvfs-addrow'));}const r=document.getElementById('bvfsRail');if(r)r.innerHTML=railHTML();}
  function autoGrow(scope){(scope||document).querySelectorAll('.bvfs-desc,.bvfs-help').forEach(t=>{if(CSS.supports&&CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=Math.max(30,t.scrollHeight)+'px';});}
- function setActive(id,focus){if(S.active===id)return;const old=S.active;S.active=id;S.menu=null;if(S.logic!==id)S.logic=null;if(old)drawCard(old);if(id)drawCard(id);const r=document.getElementById('bvfsRail');if(r)r.innerHTML=railHTML();pvFocus(id);
-  if(focus){const el=document.querySelector('#bvfsCol [data-q="'+CSS.escape(id)+'"]');if(el){const inp=el.querySelector('.bvfs-q,[data-f=caption]');if(inp)inp.focus({preventScroll:true});const ed=document.getElementById('bvfsEdit'),r2=el.getBoundingClientRect(),e2=ed.getBoundingClientRect();if(r2.top<e2.top+10||r2.bottom>e2.bottom-10)el.scrollIntoView({block:'nearest'});}}}
+ function setActive(id,focus){if(S.active===id)return;const old=S.active;S.active=id;S.menu=null;if(S.logic!==id)S.logic=null;if(old)drawCard(old);if(id)drawCard(id);const r=document.getElementById('bvfsRail');if(r)r.innerHTML=railHTML();document.querySelectorAll('#bvfsOutline [data-ol]').forEach(b=>b.classList.toggle('on',b.dataset.ol===id));pvFocus(id);
+  if(focus){const el=document.querySelector('#bvfsCol [data-q="'+CSS.escape(id)+'"]');if(el){const inp=el.querySelector('.bvfs-q,[data-f=caption]');if(inp)inp.focus({preventScroll:true});const ed=scroller(),r2=el.getBoundingClientRect(),e2=ed.getBoundingClientRect();if(r2.top<e2.top+10||r2.bottom>e2.bottom-10)el.scrollIntoView({block:'nearest'});}}}
  /* live preview: the real public page in an iframe, fed by postMessage */
  let pvT=0;function schedulePreview(jump){clearTimeout(pvT);pvT=setTimeout(()=>sendPreview(jump),200);}
  const PVW=1180;function fitPv(){const fr=document.getElementById('bvfsFrame');if(!fr)return;const ifr=document.getElementById('bvfsIframe');if(S.dev!=='desk'){fr.style.removeProperty('--pvs');fr.style.removeProperty('--pvw');fr.style.removeProperty('--pvh');fr.classList.remove('scaled');return;}const W=fr.clientWidth,H=fr.clientHeight;if(!W||!H)return;if(W>=PVW){fr.classList.remove('scaled');return;}const k=W/PVW;fr.classList.add('scaled');fr.style.setProperty('--pvs',k.toFixed(4));fr.style.setProperty('--pvw',PVW+'px');fr.style.setProperty('--pvh',Math.ceil(H/k)+'px');}
  let pvRO=null;function watchPv(){try{if(pvRO)pvRO.disconnect();const fr=document.getElementById('bvfsFrame');if(!fr||typeof ResizeObserver==='undefined')return;pvRO=new ResizeObserver(()=>fitPv());pvRO.observe(fr);fitPv();}catch(e){}}
- function sendPreview(jump){const fr=document.getElementById('bvfsIframe');if(!fr||!S.pvReady||!S.sh)return;try{fr.contentWindow.postMessage({type:'bvf:def',screen:S.tab==='settings'?S.pvScreen||null:null,def:defn(),focus:S.active,jump:!!jump&&jump!=='top',top:jump==='top'||S.tab==='design',prefer:document.documentElement.classList.contains('dark')?'dark':'light'},location.protocol==='file:'?'*':location.origin);}catch(e){}}
- function pvFocus(id){const fr=document.getElementById('bvfsIframe');if(!fr||!S.pvReady||!id)return;try{fr.contentWindow.postMessage({type:'bvf:focus',id},location.protocol==='file:'?'*':location.origin);}catch(e){}}
+ function sendPreview(jump){const fr=document.getElementById('bvfsIframe');if(!fr||!S.pvReady||!S.sh)return;if(!(S.tab==='settings'||S.tab==='share'||(root()&&root().classList.contains('pvfull'))))return;try{fr.contentWindow.postMessage({type:'bvf:def',screen:S.tab==='settings'?S.pvScreen||null:null,def:defn(),focus:S.active,jump:!!jump&&jump!=='top',top:jump==='top'||S.tab==='design',prefer:document.documentElement.classList.contains('dark')?'dark':'light'},location.protocol==='file:'?'*':location.origin);}catch(e){}}
+ function pvFocus(id){const fr=document.getElementById('bvfsIframe');if(!fr||!S.pvReady||!id)return;if(!(S.tab==='settings'||S.tab==='share'||(root()&&root().classList.contains('pvfull'))))return;try{fr.contentWindow.postMessage({type:'bvf:focus',id},location.protocol==='file:'?'*':location.origin);}catch(e){}}
  window.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='bvf:ready')return;const fr=document.getElementById('bvfsIframe');if(!fr||e.source!==fr.contentWindow)return;S.pvReady=true;document.querySelector('#bvfsFrame .miss')?.remove();sendPreview(true);});
  /* ---------- design / settings / responses ---------- */
  const LAYSVG={classic:'<svg viewBox="0 0 120 70"><rect x="30" y="6" width="60" height="16" rx="3" fill="#817eff" opacity=".55"/><rect x="30" y="26" width="60" height="16" rx="3" fill="currentColor" opacity=".18"/><rect x="30" y="46" width="60" height="16" rx="3" fill="currentColor" opacity=".18"/></svg>',compact:'<svg viewBox="0 0 120 70"><rect x="30" y="6" width="60" height="58" rx="4" fill="currentColor" opacity=".14"/><rect x="30" y="6" width="60" height="12" rx="3" fill="#817eff" opacity=".55"/><path d="M36 30h48M36 42h48M36 54h48" stroke="currentColor" opacity=".3"/></svg>',split:'<svg viewBox="0 0 120 70"><rect x="0" y="0" width="48" height="70" fill="#ffb3ab" opacity=".55"/><rect x="58" y="10" width="52" height="12" rx="3" fill="currentColor" opacity=".2"/><rect x="58" y="28" width="52" height="12" rx="3" fill="currentColor" opacity=".2"/><rect x="58" y="46" width="52" height="12" rx="3" fill="currentColor" opacity=".2"/></svg>'};
@@ -10765,6 +10783,14 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   +'<div class="line"><div><strong>Corners</strong></div>'+seg('radius',[['round','Rounded'],['soft','Soft'],['sharp','Sharp']],st.radius||'round')+'</div>'
   +'<div class="line"><div><strong>Number the questions</strong></div><label class="bvfs-sw plain"><input type="checkbox" data-styc="numbers" '+(st.numbers!==false?'checked':'')+'><span class="tr"></span></label></div></section></div>';}
 
+ function designPanelHTML(){const f=F(),w=f.welcome||{},q=f.quiz||{},h=designHTML();
+  const scr='<section class="bvfs-card"><h3>Welcome &amp; thank-you screens</h3><p class="sub">The words are edited on the form; this sets how the screens look.</p><div class="line"><div><strong>Welcome screen</strong><span class="d">A first page with a Start button.</span></div>'+psw('welcome.on',w.on)+'</div>'
+   +(w.on?'<div class="line"><div><strong>Welcome image</strong></div>'+imgPick('wimg',w.image,true)+'</div>'+(w.image?'<div class="line"><div><strong>Image place</strong></div>'+pseg('welcome.imgPos',[['top','On top'],['side','Beside'],['bg','Behind']],w.imgPos||'top')+'</div>':'')
+    +'<div class="line"><div><strong>Layout</strong></div>'+pseg('welcome.layout',[['card','Card'],['full','Full page']],w.layout||'card')+'</div><div class="line"><div><strong>Alignment</strong></div>'+pseg('welcome.align',[['left','Left'],['center','Centre']],w.align||'left')+'</div><div class="line"><div><strong>Title size</strong></div>'+pseg('welcome.size',[['s','S'],['m','M'],['l','L'],['xl','XL']],w.size||'m')+'</div><div class="line"><div><strong>Logo</strong></div>'+pseg('welcome.logo',[['on','Show'],['off','Hide']],w.logo||'on')+'</div><div class="line"><div><strong>Details line</strong><span class="d">“About 1 min · 3 questions”</span></div>'+pseg('welcome.meta',[['on','Show'],['off','Hide']],w.meta||'on')+'</div>':'')
+   +'<div class="line"><div><strong>Thank-you image</strong><span class="d">Replaces the tick.</span></div>'+imgPick('timg',(f.thanks||{}).image,true)+'</div></section>';
+  const lang='<section class="bvfs-card"><h3>Language</h3><p class="sub">Arabic reads right to left, with Arabic buttons, messages and font.</p>'+pseg('lang',[['en','English'],['ar','العربية']],f.lang||'en')+'</section>';
+  const qz=q.on?'<section class="bvfs-card"><h3>Quiz results</h3><div class="line"><div><strong>After submitting, show</strong></div>'+pseg('quiz.show',[['score','Score'],['answers','Score + answers'],['none','Nothing']],q.show||'score')+'</div></section>':'';
+  return h.slice(0,-6)+lang+scr+qz+'</div>';}
  const setPath=(o,p,v)=>{const k=p.split('.');let c=o;for(let i=0;i<k.length-1;i++){if(!c[k[i]]||typeof c[k[i]]!=='object')c[k[i]]={};c=c[k[i]];}c[k[k.length-1]]=v;};
  const getPath=(o,p)=>p.split('.').reduce((c,k)=>c==null?undefined:c[k],o);
  const pseg=(p,opts,cur)=>'<div class="bvfs-seg" data-ps="'+p+'">'+opts.map(([v,l])=>'<button type="button" data-val="'+v+'" class="'+(String(cur)===String(v)?'on':'')+'">'+l+'</button>').join('')+'</div>';
@@ -10778,7 +10804,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
    +'<div class="line"><div><strong>Title size</strong></div>'+pseg('welcome.size',[['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']],w.size||'m')+'</div>'
    +'<div class="line"><div><strong>Logo</strong><span class="d">Uses the logo from Design.</span></div>'+pseg('welcome.logo',[['on','Show'],['off','Hide']],w.logo||'on')+'</div>'
    +'<div class="line"><div><strong>Details line</strong><span class="d">“Takes about 1 min · 3 questions”.</span></div>'+pseg('welcome.meta',[['on','Show'],['off','Hide']],w.meta||'on')+'</div>':'')+'</section>';}
- function thanksExtra(){const t=F().thanks||{};return '<div class="line"><div><strong>Image</strong><span class="d">Replaces the tick at the top of the thank-you page.</span></div>'+imgPick('timg',t.image,true)+'</div><div class="fld" style="margin-top:12px"><span>Link to send people to (optional)</span><input class="inp" data-p="thanks.redirect" value="'+escAttr(t.redirect||'')+'" placeholder="https://"></div>'
+ function thanksExtra(noImg){const t=F().thanks||{};return (noImg?'':'<div class="line"><div><strong>Image</strong><span class="d">Replaces the tick at the top of the thank-you page.</span></div>'+imgPick('timg',t.image,true)+'</div>')+'<div class="fld" style="margin-top:12px"><span>Link to send people to (optional)</span><input class="inp" data-p="thanks.redirect" value="'+escAttr(t.redirect||'')+'" placeholder="https://"></div>'
   +(t.redirect?'<div class="fld"><span>Button label</span><input class="inp" data-p="thanks.redirectLabel" value="'+escAttr(t.redirectLabel||'')+'" placeholder="Continue"></div><div class="line"><div><strong>Go there automatically</strong><span class="d">After a short countdown.</span></div>'+pseg('thanks.auto',[['0','No'],['3','3 s'],['5','5 s'],['10','10 s']],String(t.auto||0))+'</div>':'');}
  function limitsSec(){const f=F(),qs=f.fields.filter(x=>isQ(x)&&['text','email','phone','number'].includes(x.kind));let d='',tm='';if(f.closeAt){const c=new Date(f.closeAt);if(!isNaN(c)){d=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');tm=String(c.getHours()).padStart(2,'0')+':'+String(c.getMinutes()).padStart(2,'0');}}
   return '<section class="bvfs-card"><h3>Limits</h3><p class="sub">Stop taking answers at a time or a number, and keep people to one response.</p>'
@@ -10795,7 +10821,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  function quizSec(){const f=F(),q=f.quiz||{};const qs=f.fields.filter(x=>isQ(x)&&['choice','multi','yesno','text','number','email','rating'].includes(x.kind));
   let h='<section class="bvfs-card"><h3>Quiz</h3><p class="sub">Mark the right answers. People see their score when they submit, and it lands in a <b>Score</b> column.</p><div class="line"><div><strong>Make this a quiz</strong></div>'+psw('quiz.on',q.on)+'</div>';
   if(!q.on)return h+'</section>';
-  h+='<div class="line"><div><strong>After submitting, show</strong></div>'+pseg('quiz.show',[['score','Score'],['answers','Score and answers'],['none','Nothing']],q.show||'score')+'</div><div class="bvfs-qz">';
+  h+='<p class="sub" style="margin:6px 0 10px">How the score looks is set in Design.</p><div class="bvfs-qz">';
   h+=qs.map((x,i)=>{let key='';if(x.kind==='choice')key=selHTML('bvfqk_'+i,[{value:'',label:'Not graded'}].concat((x.options||[]).map(o=>({value:o,label:o}))),x.correct||'');
    else if(x.kind==='yesno')key=selHTML('bvfqk_'+i,[{value:'',label:'Not graded'},{value:'true',label:'Yes'},{value:'false',label:'No'}],x.correct==null?'':String(x.correct));
    else if(x.kind==='multi'){const c=Array.isArray(x.correct)?x.correct:[];key='<div class="ks">'+(x.options||[]).map(o=>'<button type="button" data-qk="'+escAttr(x.id)+'" data-v="'+escAttr(o)+'" class="'+(c.includes(o)?'on':'')+'">'+esc(o)+'</button>').join('')+'</div>';}
@@ -10803,9 +10829,19 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
    return '<div class="r" data-qi="'+i+'"><span class="q">'+esc(x.label||'Untitled question')+'</span>'+key+'<label class="pt"><input class="inp" data-qp="'+escAttr(x.id)+'|points" value="'+escAttr(x.points||1)+'" inputmode="numeric" aria-label="Points">pts</label></div>';}).join('')+'</div>';
   return h+'<p class="sub" style="margin:12px 0 0">The answer key is part of the published form, so keep stakes low.</p></section>';}
  function ensureScoreCol(){const f=F(),sh=S.sh;f.quiz=f.quiz||{};let c=f.quiz.scoreCol&&sh.columns.find(x=>x.id===f.quiz.scoreCol);if(!c){c=sh.columns.find(x=>x.name==='Score');if(!c){try{pushUndo();}catch(_){}c={id:uid(),name:'Score',type:'number',width:100};const si=sh.columns.findIndex(x=>x.name==='Submitted');if(si>=0)sh.columns.splice(si,0,c);else sh.columns.push(c);structural();}f.quiz.scoreCol=c.id;}}
- function settingsHTML(){const f=F(),st=status();return '<div class="bvfs-set">'+(f.id?'<section class="bvfs-card"><h3>Share</h3><div class="fld"><span>Form link</span><div class="bvfs-link"><input class="inp" readonly value="'+escAttr(formURL(f.id))+'" aria-label="Form link"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="open">Open</button></div></div><div class="line"><div><strong>Accepting responses</strong><span class="d">'+(st==='live'?'Anyone with the link can respond.':'The link shows that the form is closed.')+'</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="open" '+(f.is_open!==false?'checked':'')+'><span class="tr"></span></label></div></section>':'<section class="bvfs-card"><h3>Share</h3><p class="sub" style="margin:0">Publish the form to get a link anyone can fill in.</p></section>')
-  +welcomeSec()+'<section class="bvfs-card" data-screen="thanks"><h3>After someone submits</h3><div class="fld"><span>Title</span><input class="inp" data-k="confirmTitle" value="'+escAttr(f.confirmTitle||'Thank you')+'"></div><div class="fld"><span>Message</span><textarea class="inp" rows="2" data-k="confirmation" placeholder="Your response has been recorded.">'+esc(f.confirmation||'')+'</textarea></div><div class="line"><div><strong>Show “Submit another response”</strong><span class="d">Useful when one person fills it in many times.</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="allowAnother" '+(f.allowAnother!==false?'checked':'')+'><span class="tr"></span></label></div>'+thanksExtra()+'</section>'+limitsSec()+langSec()+prefillSec()+quizSec()
-  +'<section class="bvfs-card"><h3>Responses in the sheet</h3><div class="fld"><span>Button label</span><input class="inp" data-k="submitLabel" value="'+escAttr(f.submitLabel||'Submit')+'"></div><div class="line"><div><strong>Record the submission time</strong><span class="d">Adds a “Submitted” column to '+esc(S.sh.name)+'.</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="addSubmitted" '+(f.addSubmitted!==false?'checked':'')+'><span class="tr"></span></label></div>'+'<div class="line"><div><strong>New responses go to</strong><span class="d">'+({fill:'The first empty rows from the top, oldest first.',top:'The top of the sheet — newest first.',bottom:'After the last row — newest last.'})[f.placement||'fill']+'</span></div><div class="bvfs-seg" data-fset="placement">'+[['fill','Empty rows'],['top','Top'],['bottom','Bottom']].map(([v,l])=>'<button type="button" data-val="'+v+'" class="'+((f.placement||'fill')===v?'on':'')+'">'+l+'</button>').join('')+'</div></div></section>'+'<section class="bvfs-card"><h3>This form</h3><p class="sub">'+esc(S.sh.name)+' has '+formsOf(S.sh).length+' '+(formsOf(S.sh).length===1?'form':'forms')+'. Each one has its own link, design and questions, and saves into this tab.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="dupform">'+UI.dup+'Duplicate form</button><button class="btn" data-act="allforms">All forms</button><button class="btn bvfs-danger" data-act="delform">'+UI.trash+'Delete form</button></div></section></div>';}
+ function settingsHTML(){const f=F();return '<div class="bvfs-set">'
+  +'<section class="bvfs-card" data-screen="thanks"><h3>After someone submits</h3><p class="sub">What happens next. The thank-you words are edited on the form in Build.</p><div class="line"><div><strong>Show “Submit another response”</strong><span class="d">Useful when one person fills it in many times.</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="allowAnother" '+(f.allowAnother!==false?'checked':'')+'><span class="tr"></span></label></div>'+thanksExtra(true)+'</section>'
+  +limitsSec()+prefillSec()+quizSec()
+  +'<section class="bvfs-card"><h3>Answers in the sheet</h3><p class="sub">Where new rows go in '+esc(S.sh.name)+'.</p><div class="line"><div><strong>Record the submission time</strong><span class="d">Adds a “Submitted” column to '+esc(S.sh.name)+'.</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="addSubmitted" '+(f.addSubmitted!==false?'checked':'')+'><span class="tr"></span></label></div>'+'<div class="line"><div><strong>New responses go to</strong><span class="d">'+({fill:'The first empty rows from the top, oldest first.',top:'The top of the sheet — newest first.',bottom:'After the last row — newest last.'})[f.placement||'fill']+'</span></div><div class="bvfs-seg" data-fset="placement">'+[['fill','Empty rows'],['top','Top'],['bottom','Bottom']].map(([v,l])=>'<button type="button" data-val="'+v+'" class="'+((f.placement||'fill')===v?'on':'')+'">'+l+'</button>').join('')+'</div></div></section></div>';}
+ function shareHTML(){const f=F(),st=status();if(!f.id)return '<div class="bvfs-set"><section class="bvfs-card"><h3>Share</h3><p class="sub">Publish the form to get a link anyone can fill in, a QR code and an embed code.</p><button class="btn pri" data-act="publish">Publish</button></section></div>';
+  const u=formURL(f.id),emb='<iframe src="'+u+'" width="100%" height="900" style="border:0;max-width:760px" title="'+(f.title||'Form').replace(/"/g,'')+'"></iframe>';
+  return '<div class="bvfs-set"><section class="bvfs-card"><h3>Form link</h3><p class="sub">'+(st==='live'?'Anyone with the link can respond.':'The link shows that the form is closed.')+'</p><div class="bvfs-link"><input class="inp" readonly value="'+escAttr(u)+'" aria-label="Form link"><button class="btn pri" data-act="copy">Copy link</button><button class="btn" data-act="open">Open as a visitor</button></div></section>'
+   +'<section class="bvfs-card"><h3>Accepting responses</h3><div class="line"><div><strong>Open</strong><span class="d">'+(st==='live'?'People can send answers now.':'The form shows that it is closed.')+'</span></div><label class="bvfs-sw plain"><input type="checkbox" data-set="open" '+(f.is_open!==false?'checked':'')+'><span class="tr"></span></label></div></section>'
+   +'<section class="bvfs-card"><h3>QR code</h3><p class="sub">For printouts, slides and screens at events.</p><div class="bvfs-qr"><div class="qr" id="bvfsQr" aria-label="QR code for the form link"></div><button class="btn" data-act="qrdl">Download PNG</button></div></section>'
+   +'<section class="bvfs-card"><h3>Embed on a website</h3><p class="sub">Paste this where the form should appear.</p><div class="bvfs-link"><input class="inp" readonly value="'+escAttr(emb)+'" aria-label="Embed code"><button class="btn" data-act="copyembed" data-u="'+escAttr(emb)+'">Copy</button></div></section></div>';}
+ let _qrP=null;function loadQR(){if(window.qrcode)return Promise.resolve(window.qrcode);if(!_qrP)_qrP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=()=>window.qrcode?ok(window.qrcode):no();sc.onerror=()=>{_qrP=null;no();};document.head.appendChild(sc);});return _qrP;}
+ function drawQr(){const el=document.getElementById('bvfsQr'),f=F();if(!el||!f||!f.id)return;el.innerHTML='<span class="sub">Making the code…</span>';loadQR().then(qr=>{const q=qr(0,'M');q.addData(formURL(f.id));q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});}).catch(()=>{el.innerHTML='<span class="sub">The QR code needs an internet connection.</span>';});}
+ function qrDownload(){const sv=document.querySelector('#bvfsQr svg');if(!sv){toast('The QR code is not ready yet');return;}const x=new XMLSerializer().serializeToString(sv),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,720,720);g.drawImage(img,0,0,720,720);const a=document.createElement('a');a.download=((F().title||'form').replace(/[^\w\- ]+/g,'').trim()||'form')+' QR.png';a.href=c.toDataURL('image/png');a.click();};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);}
  function responsesHTML(){const f=F(),sh=S.sh,sub=sh.columns.find(c=>c.name==='Submitted');const rows=sub?sh.rows.filter(r=>r.cells[sub.id]):_usedRows(sh,sh.rows);const sorted=sub?rows.slice().sort((a,b)=>String(b.cells[sub.id]).localeCompare(String(a.cells[sub.id]))):rows.slice().reverse();const last=sub&&sorted[0]?String(sorted[0].cells[sub.id]):'';
   let h='<div class="bvfs-set"><div class="bvfs-stats"><div class="bvfs-stat"><small>In the sheet</small><b>'+rows.length.toLocaleString('en-US')+'</b><em>'+(sub?'Rows from this form':'Rows in '+esc(sh.name))+'</em></div><div class="bvfs-stat"><small>Waiting to import</small><b>'+(f.id?(S.pending==null?'—':S.pending):'—')+'</b><em>'+(f.id?'New since the last import':'Publish to collect responses')+'</em></div><div class="bvfs-stat"><small>Latest</small><b style="font-size:1.15rem;margin-top:14px">'+esc(last||'—')+'</b><em>'+(f.lastSync?'Checked '+new Date(f.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not checked yet')+'</em></div></div>'
   +(f.id?'<div style="display:flex;gap:8px;justify-content:center"><button class="btn pri" data-act="import"'+(S.busy?' disabled':'')+'>'+(S.busy?'Importing…':'Import new responses')+'</button><button class="btn" data-act="close">Open the sheet</button></div>':'');
@@ -10818,12 +10854,24 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  function setKind(x,k){const c=colOf(x.id);if(!c)return;try{pushUndo();}catch(e){return;}c.type=KTOCOL[k];if(k==='file')c.files=true;else delete c.files;
   if((k==='choice'||k==='multi')&&!(c.options&&c.options.length)){const vals=[...new Set(S.sh.rows.map(r=>r.cells[c.id]).flat().filter(v=>v!=null&&String(v).trim()!=='').map(String))].slice(0,12);c.options=(vals.length?vals:['Option 1']).map((v,i)=>({value:v,color:(PAL0[i%PAL0.length]||['#817eff'])[0]}));}
   x.kind=k;x.options=(c.options||[]).map(o=>o.value);if(k==='file'){x.accept=x.accept||'any';x.maxFiles=x.maxFiles||1;}structural();persist();}
+ const TPL={event:['Event registration',[['text','Full name',1],['email','Email',1],['phone','Phone'],['choice','Which session will you attend?',1,['Morning','Afternoon']],['long','Anything we should know?']]],
+  feedback:['Customer feedback',[['rating','How was the service?',1],['choice','How did you hear about us?',0,['A friend','Social media','Search','Other']],['long','What could we do better?'],['email','Email (optional)']]],
+  job:['Job application',[['text','Full name',1],['email','Email',1],['phone','Phone',1],['url','LinkedIn profile'],['file','CV',1],['long','Why do you want this role?']]],
+  contact:['Contact us',[['text','Name',1],['email','Email',1],['text','Subject'],['long','Message',1]]],
+  quiz:['Quiz',[['text','Your name',1],['choice','Question 1',1,['Answer A','Answer B','Answer C']],['choice','Question 2',1,['Answer A','Answer B','Answer C']],['yesno','Question 3',1]]]};
+ function starterHTML(){const st=F().style,acc=accHexOf(st);return '<div class="bvfs-start" id="bvfsStart" role="dialog" aria-modal="true" aria-label="Choose a look"><div class="box"><h2>How should this form look?</h2><p class="s">You can change everything later in Design.</p><div class="bvfs-themes">'+THEMES.map(([k,t,d])=>'<button type="button" class="bvfs-theme'+((st.theme||'brand')===k?' on':'')+'" data-st-theme="'+k+'" title="'+escAttr(d)+'">'+themeArt(k,acc)+'<strong>'+t+'</strong></button>').join('')+'</div>'
+  +'<div class="lab">Layout</div><div class="bvfs-stl">'+[['classic','Classic — a card per question'],['compact','Compact — one card'],['split','Split — image on the side'],['questions','One question per page']].map(([k,l])=>'<button type="button" data-st-lay="'+k+'" class="'+((k==='questions'?st.paging==='questions':st.paging!=='questions'&&st.layout===k)?'on':'')+'">'+l+'</button>').join('')+'</div>'
+  +'<div class="lab">Or start from a template</div><div class="bvfs-stl">'+Object.entries(TPL).map(([k,[l]])=>'<button type="button" data-st-tpl="'+k+'">'+l+'</button>').join('')+'</div>'
+  +'<div class="acts"><button class="btn" data-act="stskip">Skip</button><button class="btn pri" data-act="stgo">Start building</button></div></div></div>';}
+ function applyTemplate(k){const T=TPL[k];if(!T)return;const f=F();if(f.fields.length<=1){f.fields=[];S.active=null;}
+  T[1].forEach(([kind,label,req,opts])=>{S.active=(f.fields[f.fields.length-1]||{}).id||null;addQuestion(kind);const q=item(S.active);if(!q)return;q.label=label;q.required=!!req;if(opts&&(kind==='choice'||kind==='multi')){const c=colOf(q.id);c.options=opts.map((v,i)=>({value:v,color:(PAL0[i%PAL0.length]||['#817eff'])[0]}));q.options=opts.slice();}syncCol(q);});
+  f.title=T[0];if(k==='quiz'){f.quiz=Object.assign(f.quiz||{},{on:true,show:f.quiz&&f.quiz.show||'score'});ensureScoreCol();}S.active=(f.fields.find(isQ)||{}).id||null;structural();persist();toast('Template added — edit anything');}
  function insertAt(){const f=F(),i=f.fields.findIndex(x=>x.id===S.active);return i>=0?i+1:f.fields.length;}
  function addQuestion(k){const sh=S.sh,f=F();try{pushUndo();}catch(e){return;}let name='Untitled question',n=1;const names=new Set(sh.columns.map(c=>c.name.toLowerCase()));while(names.has(name.toLowerCase()))name='Untitled question '+(++n);
   const c={id:uid(),name,type:KTOCOL[k],width:k==='file'?220:160};if(k==='file')c.files=true;if(k==='choice'||k==='multi')c.options=[{value:'Option 1',color:(PAL0[0]||['#817eff'])[0]}];const sub=sh.columns.findIndex(x=>x.name==='Submitted');if(sub>=0)sh.columns.splice(sub,0,c);else sh.columns.push(c);
   const q={id:c.id,label:'',required:false,help:'',kind:k,options:(c.options||[]).map(o=>o.value)};if(k==='file'){q.accept='any';q.maxFiles=1;}f.fields.splice(insertAt(),0,q);structural();S.menu=null;S.active=c.id;S.logic=null;persist();drawList();focusActive();}
  function addBlock(kind){const f=F();const b={id:'b'+uid(),kind,label:'',help:''};if(kind==='image'){b.size='m';b.caption='';}f.fields.splice(insertAt(),0,b);S.menu=null;S.active=b.id;S.logic=null;persist();drawList();focusActive();if(kind==='image')pickImage(1400).then(u=>{b.url=u;persist();drawCard(b.id);}).catch(()=>{});}
- function focusActive(){requestAnimationFrame(()=>{const el=document.querySelector('#bvfsCol .bvfs-card.active');if(!el)return;const ed=document.getElementById('bvfsEdit');if(ed){const r=el.getBoundingClientRect(),e=ed.getBoundingClientRect();if(r.top<e.top+12||r.bottom>e.bottom-12)el.scrollIntoView({block:'nearest',behavior:'smooth'});}const i=el.querySelector('.bvfs-q,[data-f=caption]');if(i)i.focus({preventScroll:true});});}
+ function focusActive(){requestAnimationFrame(()=>{const el=document.querySelector('#bvfsCol .bvfs-card.active');if(!el)return;const ed=scroller();if(ed){const r=el.getBoundingClientRect(),e=ed.getBoundingClientRect();if(r.top<e.top+12||r.bottom>e.bottom-12)el.scrollIntoView({block:'nearest',behavior:'smooth'});}const i=el.querySelector('.bvfs-q,[data-f=caption]');if(i)i.focus({preventScroll:true});});}
  function syncCol(x){if(!isQ(x))return;const c=colOf(x.id);if(!c)return;const nm=String(x.label||'').replace(/[\[\]!]/g,'').trim().slice(0,80);if(nm&&/^Untitled question( \d+)?$/.test(c.name)&&!S.sh.columns.some(o=>o!==c&&o.name.toLowerCase()===nm.toLowerCase())){c.name=nm;structural();const s=document.querySelector('#bvfsCol .bvfs-card.active .src b');if(s)s.textContent=nm;}}
  async function publish(open){const f=F(),btn=document.querySelector('#bvfs [data-act=publish]');if(!f.fields.some(isQ)){toast('Add at least one question');return;}const bad=f.fields.find(x=>isQ(x)&&!String(x.label||'').trim());if(bad){S.tab='questions';drawTop();drawMain();setActive(bad.id,true);toast('Every question needs a title');return;}
   if(btn){btn.disabled=true;btn.textContent=f.id?'Updating…':'Publishing…';}
@@ -10836,9 +10884,17 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  const H={};
  H.focusin=e=>{if(S.tab==='settings'){const sc=e.target.closest&&e.target.closest('[data-screen]');const want=sc?sc.dataset.screen:null;if(want!==S.pvScreen){S.pvScreen=want;schedulePreview();}}const q=e.target.closest&&e.target.closest('#bvfsCol .bvfs-card.q');if(q&&q.dataset.q!==S.active&&/INPUT|TEXTAREA/.test(e.target.tagName))setActive(q.dataset.q,false);};
  H.click=e=>{const t=e.target;let x;
-  if((x=t.closest('[data-tab]'))){S.tab=x.dataset.tab;S.pvScreen=null;S.menu=null;drawTop();drawMain();if(S.tab==='responses')refreshCount();if(S.tab==='questions'||S.tab==='design')schedulePreview();return;}
+  if(S.more&&!t.closest('.bvfs-morepop')&&!t.closest('[data-act=more]')){S.more=false;document.querySelector('#bvfs .bvfs-morepop')?.remove();}
+  if((x=t.closest('[data-tab]'))){const from=S.tab;S.tab=x.dataset.tab;S.pvScreen=null;S.menu=null;if(S.tab==='share'&&S.dev!=='phone'){S.dev='phone';S._devAuto=true;}else if(S.tab==='settings'&&S._devAuto){S.dev='desk';S._devAuto=false;}const fr=document.getElementById('bvfsFrame');if(fr){fr.className='bvfs-frame '+S.dev;document.querySelectorAll('#bvfs [data-dev]').forEach(b=>b.classList.toggle('on',b.dataset.dev===S.dev));}drawTop();drawMain();requestAnimationFrame(fitPv);if(S.tab==='responses')refreshCount();if(S.tab==='settings'||S.tab==='share')sendPreview(true);return;}
+  if((x=t.closest('[data-act=welcometoggle]'))){e.stopPropagation();const f=F();f.welcome=f.welcome||{};f.welcome.on=!f.welcome.on;persist();drawMain();if(f.welcome.on)requestAnimationFrame(()=>document.getElementById('bvfsWelcome')?.scrollIntoView({block:'start',behavior:'smooth'}));return;}
+  if((x=t.closest('[data-ol]'))){const k=x.dataset.ol;if(k==='welcome'){const f=F();if(!(f.welcome&&f.welcome.on)){f.welcome=Object.assign(f.welcome||{},{on:true});persist();drawMain();}requestAnimationFrame(()=>document.getElementById('bvfsWelcome')?.scrollIntoView({block:'start',behavior:'smooth'}));return;}
+   if(k==='thanks'){document.getElementById('bvfsThanks')?.scrollIntoView({block:'center',behavior:'smooth'});return;}
+   if(S.tab!=='questions'){S.active=k;S.tab='questions';drawTop();drawMain();}else setActive(k,true);requestAnimationFrame(()=>document.querySelector('#bvfsCol [data-q="'+CSS.escape(k)+'"]')?.scrollIntoView({block:'center',behavior:'smooth'}));return;}
+  if((x=t.closest('[data-st-theme]'))){F().style.theme=x.dataset.stTheme;persist();root().querySelectorAll('[data-st-theme]').forEach(b=>b.classList.toggle('on',b===x));drawMain();return;}
+  if((x=t.closest('[data-st-lay]'))){const st=F().style,k=x.dataset.stLay;if(k==='questions'){st.layout='classic';st.paging='questions';}else{st.layout=k;st.paging='single';}persist();root().querySelectorAll('[data-st-lay]').forEach(b=>b.classList.toggle('on',b===x));drawMain();return;}
+  if((x=t.closest('[data-st-tpl]'))){S.tpl=S.tpl===x.dataset.stTpl?null:x.dataset.stTpl;root().querySelectorAll('[data-st-tpl]').forEach(b=>b.classList.toggle('on',b.dataset.stTpl===S.tpl));return;}
   if((x=t.closest('[data-dev]'))){S.dev=x.dataset.dev;document.getElementById('bvfsFrame').className='bvfs-frame '+S.dev;fitPv();document.querySelectorAll('#bvfs [data-dev]').forEach(b=>b.classList.toggle('on',b.dataset.dev===S.dev));return;}
-  if((x=t.closest('[data-kind]'))){if(x.dataset.ctx==='add')addQuestion(x.dataset.kind);else{const q=item(S.active),ed=document.getElementById('bvfsEdit'),y=ed?ed.scrollTop:0;setKind(q,x.dataset.kind);S.menu=null;drawCard(q.id);if(ed)ed.scrollTop=y;}return;}
+  if((x=t.closest('[data-kind]'))){if(x.dataset.ctx==='add')addQuestion(x.dataset.kind);else{const q=item(S.active),ed=scroller(),y=ed?ed.scrollTop:0;setKind(q,x.dataset.kind);S.menu=null;drawCard(q.id);if(ed)ed.scrollTop=y;}return;}
   if((x=t.closest('[data-block]'))){addBlock(x.dataset.block);return;}
   if((x=t.closest('[data-addcol]'))){const c=colOf(x.dataset.addcol);F().fields.splice(insertAt(),0,{id:c.id,label:c.name,required:false,help:'',kind:kindOf(c),options:(c.options||[]).map(o=>o.value)});S.active=c.id;S.menu=null;persist();drawList();focusActive();return;}
   if((x=t.closest('[data-delopt]'))){const q=item(S.active),c=colOf(q.id);try{pushUndo();}catch(_){return;}c.options.splice(+x.dataset.delopt,1);q.options=c.options.map(o=>o.value);structural();persist();drawCard(q.id);return;}
@@ -10859,6 +10915,15 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   const a=t.closest('[data-act]')?.dataset.act;const q=S.active&&item(S.active);
   switch(a){
    case 'close':close();return;
+   case 'pvfull':root().classList.add('pvfull');requestAnimationFrame(()=>{fitPv();sendPreview('top');});return;
+   case 'pvclose':root().classList.remove('pvfull');requestAnimationFrame(fitPv);return;
+   case 'more':{const old=document.querySelector('#bvfs .bvfs-morepop');if(old){old.remove();S.more=false;return;}const f=F(),n=formsOf(S.sh).length,pop=document.createElement('div');pop.className='bvfs-morepop';pop.setAttribute('role','menu');pop.innerHTML=(f.id?'<button data-act="copy">'+UI.dup+'Copy link</button><button data-act="open">'+UI.open+'Open the live form</button><div class="dv"></div>':'')+'<button data-act="allforms">'+UI.form+'All forms on '+esc(S.sh.name)+'<span>'+n+'</span></button><button data-act="dupform">'+UI.dup+'Duplicate this form</button><div class="dv"></div><button data-act="delform" class="danger">'+UI.trash+'Delete this form</button>';document.getElementById('bvfsTop').appendChild(pop);const b=t.closest('[data-act=more]').getBoundingClientRect(),tp=document.getElementById('bvfsTop').getBoundingClientRect();pop.style.top=(b.bottom-tp.top+6)+'px';pop.style.right=Math.max(8,tp.right-b.right)+'px';S.more=true;return;}
+   case 'welcomeoff':{const f=F();if(f.welcome)f.welcome.on=false;persist();drawMain();return;}
+   case 'oladd':S.menu='add';drawAdd();requestAnimationFrame(()=>document.querySelector('#bvfsCol .bvfs-addrow')?.scrollIntoView({block:'center',behavior:'smooth'}));return;
+   case 'copyembed':{const u=t.closest('[data-u]').dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Embed code copied'),()=>toast('Copy it from the box'));return;}
+   case 'qrdl':qrDownload();return;
+   case 'stskip':document.getElementById('bvfsStart')?.remove();S.tpl=null;return;
+   case 'stgo':document.getElementById('bvfsStart')?.remove();if(S.tpl)applyTemplate(S.tpl);S.tpl=null;drawTop();drawMain();return;
    case 'allforms':close();bvFormsManager();return;
    case 'dupform':{const sh=S.sh,k0=F().key;close();bvFormDuplicate(sh,k0);return;}
    case 'delform':{const sh=S.sh,k=F().key;bvFormDelete(sh,k,true);return;}
@@ -10906,7 +10971,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   if(t.dataset.hex){let v=t.value.trim();if(v&&v[0]!=='#')v='#'+v;const sw=t.previousElementSibling;if(/^#[0-9a-f]{6}$/i.test(v)){f.style[t.dataset.hex]=v;if(sw)sw.style.background=v;persist();}return;}
   if(t.dataset.k){f[t.dataset.k]=t.value;if(t.dataset.k==='title'){const s=document.getElementById('bvfsTitle');if(s)s.textContent=t.value||'Untitled form';}autoGrow(t.parentElement);persist();return;}
   const x=S.active&&item(S.active);if(!x)return;
-  if(t.dataset.f==='label'||t.dataset.f==='help'||t.dataset.f==='caption'){x[t.dataset.f]=t.value;if(t.dataset.f==='help')autoGrow(t.parentElement);persist();return;}
+  if(t.dataset.f==='label'||t.dataset.f==='help'||t.dataset.f==='caption'){x[t.dataset.f]=t.value;if(t.dataset.f!=='help'){const o=document.querySelector('#bvfsOutline [data-ol="'+CSS.escape(x.id)+'"] .t');if(o)o.textContent=t.value||(x.kind==='section'?'Untitled section':x.kind==='image'?'Image':'Untitled question');}if(t.dataset.f==='help')autoGrow(t.parentElement);persist();return;}
   if(t.dataset.lv){const k=t.dataset.lv,i=+k.slice(1);(k[0]==='w'?x.when.rules:x.jumps)[i].value=t.value;persist();return;}
   if(t.dataset.opt!=null){const c=colOf(x.id),i=+t.dataset.opt;if(c.options[i]){c.options[i].value=t.value;x.options=c.options.map(o=>o.value);structural();persist();}return;}
   if(t.dataset.newopt!=null&&t.value){const c=colOf(x.id);try{pushUndo();}catch(_){return;}c.options=c.options||[];c.options.push({value:t.value,color:(PAL0[c.options.length%PAL0.length]||['#817eff'])[0]});x.options=c.options.map(o=>o.value);structural();persist();drawCard(x.id);const ins=document.querySelectorAll('#bvfsCol .bvfs-card.active [data-opt]');const last=ins[ins.length-1];if(last){last.focus();last.setSelectionRange(last.value.length,last.value.length);}}};
@@ -10925,7 +10990,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   let m;if((m=/^bvfl([qo])_(\d+)$/.exec(id))){const r=x.when.rules[+m[2]];if(m[1]==='q'){r.q=t.value;const s=item(t.value);r.op=opsFor(s&&s.kind)[0][0];r.value=defVal(s);}else{r.op=t.value;if(NOV.has(r.op))r.value='';}persist();drawCard(x.id);return;}
   if((m=/^bvfl_([wj])(\d+)$/.exec(id))){(m[1]==='w'?x.when.rules:x.jumps)[+m[2]].value=t.value;persist();return;}
   if((m=/^bvfj([ot])_(\d+)$/.exec(id))){const r=x.jumps[+m[2]];if(m[1]==='o'){r.op=t.value;if(NOV.has(r.op))r.value='';else if(r.value==='')r.value=defVal(x);persist();drawCard(x.id);}else{r.to=t.value;persist();}return;}};
- H.keydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(S.menu){const m=S.menu;S.menu=null;m==='type'?drawCard(S.active):drawAdd();return;}if(document.querySelector('.ctx'))return;close();return;}
+ H.keydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(root().classList.contains('pvfull')){root().classList.remove('pvfull');requestAnimationFrame(fitPv);return;}if(document.getElementById('bvfsStart')){document.getElementById('bvfsStart').remove();return;}if(S.more){S.more=false;document.querySelector('#bvfs .bvfs-morepop')?.remove();return;}if(S.menu){const m=S.menu;S.menu=null;m==='type'?drawCard(S.active):drawAdd();return;}if(document.querySelector('.ctx'))return;close();return;}
   if(e.key==='Enter'&&e.target.dataset.opt!=null){e.preventDefault();document.querySelector('#bvfsCol .bvfs-card.active [data-newopt]')?.focus();return;}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bvfs-card.q:not(.active)')){e.preventDefault();setActive(e.target.dataset.q,true);return;}
   if(!document.querySelector('.ctx'))e.stopPropagation();};
@@ -10936,9 +11001,9 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  H.drop=e=>{if(!dragId)return;e.preventDefault();const c=e.target.closest('.bvfs-card.q');if(c&&c.dataset.q!==dragId){const fs=F().fields,from=fs.findIndex(x=>x.id===dragId),it=fs.splice(from,1)[0];let to=fs.findIndex(x=>x.id===c.dataset.q);if(c.classList.contains('drop-after'))to++;fs.splice(to,0,it);persist();}H.dragend();drawList();};
  H.dragend=()=>{dragId=null;lastOver=null;document.querySelectorAll('#bvfs .dragging,#bvfs .drop-before,#bvfs .drop-after').forEach(x=>x.classList.remove('dragging','drop-before','drop-after'));};
  window.bvFormBuilder=window.bvFormStudio=function(key,tab){const sh=curSheet();if(!sh||sh.kind){toast('Open a sheet tab first');return;}try{closeCtx();}catch(e){}try{closeModal();}catch(e){}
-  const list=formsOf(sh);let f=typeof key==='string'&&key!=='new'?list.find(x=>x.key===key):null;
-  if(!f){if(key==='new'||!list.length){try{pushUndo();}catch(e){}f=newForm(sh);}else if(list.length===1)f=list[0];else{bvFormsManager();return;}}
-  S.sh=sh;S.form=f;S.tab=tab||'questions';S.menu=null;S.pvOpen=false;S.pending=null;S.logic=null;S.structural=false;ensure(sh,f);S.active=(f.fields.find(isQ)||f.fields[0]||{}).id||null;build();refreshCount();if(S.structural)try{save();}catch(e){}};
+  const list=formsOf(sh);let f=typeof key==='string'&&key!=='new'?list.find(x=>x.key===key):null;let fresh=false;
+  if(!f){if(key==='new'||!list.length){try{pushUndo();}catch(e){}f=newForm(sh);fresh=true;}else if(list.length===1)f=list[0];else{bvFormsManager();return;}}
+  S.sh=sh;S.form=f;S.tab=tab||'questions';S.menu=null;S.pvOpen=false;S.pending=null;S.logic=null;S.structural=false;ensure(sh,f);S.active=(f.fields.find(isQ)||f.fields[0]||{}).id||null;S.seen={};S.more=false;S.tpl=null;if(S.tab==='settings'||S.tab==='share'){}build();if(fresh)root().insertAdjacentHTML('beforeend',starterHTML());refreshCount();if(S.structural)try{save();}catch(e){}};
  /* responses: oldest first, filling the sheet's empty rows from the top before adding new ones */
  async function syncOne(sh,f){if(!f||!f.id||f._busy)return 0;f._busy=true;
   try{const r=await ask('grids:form:pull',{formId:f.id});const rows=(r.rows||[]).slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));if(!rows.length){f.lastSync=Date.now();return 0;}
@@ -11943,7 +12008,7 @@ body.dx-dragging,body.dx-dragging *{user-select:none!important;-webkit-user-sele
 .au-step.trig>header{background:color-mix(in srgb,#817eff 12%,var(--card))}.au-step.trig .k{background:linear-gradient(135deg,#6350e0,#817eff)}
 .au-step.cond .k{background:linear-gradient(135deg,#2f9e8f,#7fd1c4)}
 .au-step.act .k{background:linear-gradient(135deg,#f08a7e,#ffb3ab)}
-.au-link{width:2px;height:28px;background:var(--border);margin:0 0 0 30px;position:relative}
+.au-link{width:2px;height:36px;background:var(--border);margin:0 0 0 30px;position:relative}
 .au-link::after{content:"";position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top-color:var(--border);border-bottom:0}
 .au-addcond{display:flex;align-items:center;gap:9px;width:100%;padding:13px 16px;border:1.5px dashed var(--border);border-radius:14px;background:transparent;color:#5b4fd6;font:600 .84rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
 html.dark .au-addcond{color:#c9c2ff}
@@ -11958,7 +12023,7 @@ html.dark .au-addcond{color:#c9c2ff}
 .au-row .between{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .au-fld{display:grid;gap:8px}
 .au-fld>span{font:700 .66rem 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.au-fld .hint{font-size:.74rem;color:var(--muted)}
+.au-fld .hint{font-size:.74rem;color:var(--muted);margin-top:6px;text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
 .au-inl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem}
 .au-inl .inp{width:auto}
 .au-seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--border);background:var(--surface-raised)}
@@ -11967,8 +12032,8 @@ html.dark .au-addcond{color:#c9c2ff}
 .au-addact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;padding:14px 16px;border:1.5px dashed var(--border);border-radius:16px}
 .au-addact>.au-note{flex-basis:100%;padding:0 0 2px!important;font-weight:700;font-size:.66rem!important;letter-spacing:.08em;text-transform:uppercase}
 .au-side{gap:16px!important}.au-sum{padding:20px!important}
-.au-swap{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:2px 8px 2px 0;margin:0;border-radius:8px;font:700 .9rem 'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer}
-.au-swap svg{width:14px;height:14px;color:var(--muted);transition:transform .15s}
+.au-swap{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 8px 2px 0;margin:0;border-radius:8px;font:700 .9rem 'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer}
+.au-swap svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--surface-raised);border:1px solid var(--border);box-sizing:border-box;color:var(--muted);transition:transform .15s}
 .au-swap:hover{color:#5b4fd6}html.dark .au-swap:hover{color:#c9c2ff}
 .au-swap.open svg{transform:rotate(180deg)}
 .au-step>header{position:relative}
@@ -12509,6 +12574,10 @@ body.qa-expanded :is(#qaPanel,#statPanel).anx .anx-find{display:none!important}
 :is(#qaPanel,#statPanel).anx details.an-details>p.hint:last-child{margin-bottom:0!important}
 :is(#qaPanel,#statPanel).anx .an-ready{padding:16px 18px!important;border-radius:16px!important}
 :is(#qaPanel,#statPanel).anx .an-method{padding:20px 22px!important}
+
+/* Full workspace: the category rail scrolls on its own, the tools scroll with the page */
+body.qa-expanded :is(#qaPanel,#statPanel).anx .anx-rail{max-height:calc(var(--anx-bh,600px) - 40px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important}
+body.qa-expanded :is(#qaPanel,#statPanel).anx .anx-main{min-height:calc(var(--anx-bh,600px) - 40px)!important}
 </style>
 
 <script id="an3-js">
@@ -12527,12 +12596,157 @@ body.qa-expanded :is(#qaPanel,#statPanel).anx .anx-find{display:none!important}
  function finder(p){const s=p.querySelector('.anx-main > .an-search');if(!s||s.previousElementSibling?.classList.contains('anx-find'))return;const l=document.createElement('span');l.className='anx-find';l.textContent='Or find a tool';s.before(l);const i=s.querySelector('input');if(i&&!i.dataset.anxPh){i.dataset.anxPh=1;i.placeholder='Search tools — trend, groups, regression, control chart…';}}
  /* insights row: vertical wheel scrolls it sideways */
  function strip(p){const r=p.querySelector('.bv-insights');if(!r||r.dataset.anx3)return;r.dataset.anx3=1;r.addEventListener('wheel',e=>{if(document.body.classList.contains('qa-expanded'))return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth){const max=r.scrollWidth-r.clientWidth;if((e.deltaY>0&&r.scrollLeft<max-1)||(e.deltaY<0&&r.scrollLeft>0)){r.scrollLeft+=e.deltaY;e.preventDefault();}}},{passive:false});}
- function deco(id){const p=document.getElementById(id);if(!p)return;try{chips(p);finder(p);strip(p);analysisPlacePanel(p);}catch(e){console.warn(e);}}
+ function bodyH(p){const b=p.querySelector('.qa-body');if(b)p.style.setProperty('--anx-bh',b.clientHeight+'px');}
+ function deco(id){const p=document.getElementById(id);if(!p)return;try{bodyH(p);if(p._anxJump&&document.body.classList.contains('qa-expanded')){p._anxJump=false;const b=p.querySelector('.qa-body'),c=p.querySelector('.anx-cat');if(b&&c){const top=c.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-8;if(b.scrollTop>top)b.scrollTop=top;}const r=p.querySelector('.anx-rail'),on=r&&r.querySelector('.an-questions button.on');if(r&&p._anxRail!=null)r.scrollTop=p._anxRail;if(on&&r){const rr=r.getBoundingClientRect(),o=on.getBoundingClientRect();if(o.top<rr.top||o.bottom>rr.bottom)on.scrollIntoView({block:'nearest'});}}const ic=p.querySelector('.anx-ic');if(ic&&typeof polishIcon==='function'&&!ic.dataset.same){ic.dataset.same=1;ic.innerHTML=polishIcon('spark');}chips(p);finder(p);strip(p);analysisPlacePanel(p);}catch(e){console.warn(e);}}
  const qd=qaDraw;qaDraw=function(){const o=qd.apply(this,arguments);deco('qaPanel');return o;};
  if(typeof stDraw==='function'){const sd=stDraw;stDraw=function(){const o=sd.apply(this,arguments);deco('statPanel');return o;};}
- addEventListener('resize',()=>['qaPanel','statPanel'].forEach(id=>{const p=document.getElementById(id);if(p)analysisPlacePanel(p);}));
+ addEventListener('resize',()=>['qaPanel','statPanel'].forEach(id=>{const p=document.getElementById(id);if(p){analysisPlacePanel(p);bodyH(p);}}));
+ document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.anx-rail [data-an-question],.anx-rail .an-engine-filter button');if(!q)return;const p=q.closest('#qaPanel,#statPanel');if(p){p._anxJump=true;p._anxRail=p.querySelector('.anx-rail')?.scrollTop||0;}},true);
 })();
 </script>
+
+<style id="fs2-css">
+/* ===== Form studio v2 — Build · Design · Settings · Share ===== */
+#bvfs .bvfs-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;padding:10px 18px!important;gap:16px!important}
+#bvfs .bvfs-id .tt{display:grid;gap:3px;min-width:0}
+#bvfs .bvfs-id .tt strong{order:0;font:400 1.15rem/1.15 'Marcellus',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bvfs .bvfs-id .tt small{order:1;display:flex!important;align-items:center;gap:12px;font-size:.72rem;color:var(--muted)}
+#bvfs .bvfs-st{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+#bvfs .bvfs-st i{width:7px;height:7px;border-radius:50%;background:#b7aed0}
+#bvfs .bvfs-st.live{color:#23806f}#bvfs .bvfs-st.live i{background:#2fb59f;box-shadow:0 0 0 3px rgba(47,181,159,.18)}
+#bvfs .bvfs-st.closed{color:#c4475a}#bvfs .bvfs-st.closed i{background:#e26a7c}
+#bvfs .bvfs-id .sv{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+#bvfs .bvfs-pill,#bvfs .bvfs-crumb{display:none!important}
+#bvfs .bvfs-steps{grid-column:auto!important;grid-row:auto!important;justify-self:center!important;display:flex!important;align-items:center}
+#bvfs .bvfs-steps button{flex:none!important;gap:8px!important;padding:0 14px!important}
+#bvfs .bvfs-steps button i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.68rem;font-weight:800;border:1.5px solid var(--border);background:var(--card);color:var(--muted)}
+#bvfs .bvfs-steps button.on i{background:linear-gradient(135deg,#6350e0,#817eff);border-color:transparent;color:#fff}
+#bvfs .bvfs-steps button.done i{background:#e3f6f1;border-color:transparent;color:#23806f}
+html.dark #bvfs .bvfs-steps button.done i{background:rgba(47,181,159,.2);color:#7fd1c4}
+#bvfs .bvfs-steps .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+#bvfs .bvfs-acts .btn.sec{display:inline-flex!important}
+#bvfs .bvfs-morebtn{width:38px;padding:0!important;justify-content:center}
+#bvfs .bvfs-morebtn svg{width:18px;height:18px}
+#bvfs .bvfs-top{position:relative}
+.bvfs-morepop{position:absolute;z-index:40;min-width:240px;padding:6px;border-radius:14px;border:1px solid var(--border);background:var(--card);box-shadow:0 24px 48px -18px rgba(42,29,68,.5)}
+.bvfs-morepop button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:600 .84rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
+.bvfs-morepop button:hover{background:var(--surface-hover)}
+.bvfs-morepop button svg{width:16px;height:16px;color:var(--muted)}
+.bvfs-morepop button span{margin-left:auto;font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--surface-raised);color:var(--muted)}
+.bvfs-morepop button.danger{color:#c4475a}
+.bvfs-morepop .dv{height:1px;background:var(--border);margin:5px 4px}
+/* main: preview only on Settings and Share, or full screen */
+#bvfs .bvfs-main{grid-template-columns:minmax(0,1fr)!important}
+#bvfs .bvfs-main:not(.withpv) .bvfs-prevwrap{display:none!important}
+#bvfs .bvfs-main.withpv{grid-template-columns:minmax(0,1fr) minmax(360px,40%)!important}
+#bvfs .bvfs-main.withpv .bvfs-prevwrap{display:grid!important;position:relative!important;inset:auto!important;z-index:auto!important;border-left:1px solid var(--border)!important;background:var(--surface-raised)!important}
+#bvfs.pvfull .bvfs-prevwrap{display:grid!important;position:fixed!important;inset:0!important;z-index:320!important;background:var(--bg)!important;border:0!important}
+#bvfs .bvfs-pvclose{display:none;min-height:32px;border-radius:10px;gap:6px}
+#bvfs .bvfs-pvclose svg{width:14px;height:14px}
+#bvfs.pvfull .bvfs-pvclose{display:inline-flex}
+#bvfs .bvfs-prevbar{display:flex;align-items:center;gap:10px}
+#bvfs .bvfs-prevbar>small{margin-right:auto}
+#bvfs[data-stab=questions] .bvfs-edit,#bvfs[data-stab=design] .bvfs-edit{padding:0!important;overflow:hidden!important}
+/* stage: outline · canvas · rail or design panel */
+#bvfs .bvfs-stage.build,#bvfs .bvfs-stage.design{display:grid!important;grid-template-columns:230px minmax(0,1fr) 68px!important;height:100%;gap:0!important;align-items:stretch!important;justify-content:stretch!important}
+#bvfs .bvfs-stage.design{grid-template-columns:230px minmax(0,1fr) minmax(340px,390px)!important}
+.bvfs-outline{overflow:auto;border-right:1px solid var(--border);background:var(--card);padding:16px 10px 30px;scrollbar-width:thin}
+.bvfs-outline .h{font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 8px 10px}
+.bvfs-outline .ol{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer;margin-bottom:2px;user-select:none}
+.bvfs-outline .ol:hover{background:var(--surface-hover)}
+.bvfs-outline .ol.on{background:color-mix(in srgb,#817eff 14%,transparent)}
+.bvfs-outline .ol i{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:.66rem;font-weight:800;background:color-mix(in srgb,#817eff 14%,transparent);color:#5b4fd6}
+html.dark .bvfs-outline .ol i{color:#c9c2ff}
+.bvfs-outline .ol i svg{width:13px;height:13px}
+.bvfs-outline .ol.scr i{background:rgba(255,179,171,.22);color:#d0675b}
+.bvfs-outline .ol.off .t{color:var(--muted)}
+.bvfs-outline .ol .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bvfs-outline .ol b{color:#e0786c}
+.bvfs-outline .olsw{flex:none;width:28px;height:16px;border-radius:999px;background:var(--border);position:relative;cursor:pointer;transition:background .15s}
+.bvfs-outline .olsw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.bvfs-outline .olsw.on{background:#817eff}.bvfs-outline .olsw.on::after{left:14px}
+.bvfs-outline .ol-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:9px;border:1.5px dashed var(--border);border-radius:11px;background:transparent;color:#5b4fd6;font:700 .78rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+html.dark .bvfs-outline .ol-add{color:#c9c2ff}
+.bvfs-outline .ol-add svg{width:14px;height:14px}
+.bvfs-outline .ol-add:hover{border-color:#b3a9ff}
+/* canvas: the form as people see it */
+.bvfs-canvas{overflow:auto;overscroll-behavior:contain;padding:30px 28px 140px;scrollbar-width:thin;background-attachment:local!important}
+.bvfs-canvas .bvfs-col{max-width:680px!important;margin:0 auto!important;gap:14px!important}
+.bvfs-canvas.md-light{--card:#ffffff;--text:#2a1d44;--muted:#7b6f95;--border:#e8e1f4;--surface-raised:#f7f4fc;--surface-hover:#f1edfa;--surface-sel:#eeeafe;color:#2a1d44}
+.bvfs-canvas.md-dark{--card:#1b1545;--text:#ece7fb;--muted:#a99ccb;--border:rgba(255,255,255,.1);--surface-raised:#221a52;--surface-hover:#2a2160;--surface-sel:#2a2160;color:#ece7fb}
+.bvfs-canvas .bvfs-card{background:var(--card);color:var(--text);border-color:var(--border)}
+.bvfs-canvas .bvfs-num:not(.blk){background:var(--fa)!important;color:#fff!important;border-color:transparent!important}
+.bvfs-canvas.nonum .bvfs-num:not(.blk){display:none!important}
+.bvfs-canvas.ft-classic :is(.bvfs-title,.bvfs-wt){font-family:'Marcellus',Georgia,serif!important;font-weight:400!important}
+.bvfs-canvas.ft-modern :is(.bvfs-title,.bvfs-wt){font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
+.bvfs-canvas.rd-round .bvfs-card{border-radius:16px}
+.bvfs-canvas.rd-soft .bvfs-card{border-radius:26px}
+.bvfs-canvas.rd-sharp .bvfs-card{border-radius:6px}
+.bvfs-canvas.al-center .bvfs-card.head .hin{text-align:center}
+.bvfs-canvas.al-center .bvfs-card.head .logo{margin-left:auto;margin-right:auto}
+.bvfs-canvas .bvfs-card.head .logo{width:auto!important;height:var(--lh,52px)!important;max-width:min(260px,70%)!important;object-fit:contain!important;border:0!important;border-radius:6px!important;background:transparent!important;display:block}
+.bvfs-canvas.lf .bvfs-card.head .logo{background:#fff!important;padding:8px 12px!important;border:1px solid var(--border)!important;border-radius:12px!important;height:calc(var(--lh,52px) + 16px)!important}
+.bvfs-canvas.th-classic .bvfs-card.head{border-top:10px solid var(--fa)!important}
+.bvfs-canvas.th-brand .bvfs-card.head:not(.withcov){border-top:6px solid transparent;border-image:linear-gradient(90deg,var(--fa),#ffb3ab) 1}
+.bvfs-canvas.th-paper .bvfs-card{box-shadow:none!important;border-radius:4px!important}
+.bvfs-canvas.th-outline .bvfs-card{box-shadow:none!important;border:1.5px solid color-mix(in srgb,var(--text) 30%,transparent)!important}
+.bvfs-canvas.th-soft .bvfs-card{background:color-mix(in srgb,var(--fa) 6%,var(--card))!important;border-color:transparent!important;border-radius:26px!important}
+.bvfs-canvas.th-band .bvfs-card.head{box-shadow:0 20px 40px -24px rgba(0,0,0,.45)}
+.bvfs-canvas .bvfs-card.active{box-shadow:0 0 0 2px #817eff,0 18px 36px -26px rgba(42,29,68,.6)!important}
+/* the welcome and thank-you screens, and the submit button, on the form */
+.bvfs-canvas .bvfs-card.scr{padding:22px 26px 24px!important;border-style:dashed!important}
+.bvfs-canvas .scr-tag{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.bvfs-canvas .scr-tag b{font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(255,179,171,.22);color:#c95c50}
+.bvfs-canvas .scr-tag span{font-size:.74rem;color:var(--muted)}
+.bvfs-canvas .scr-tag .lnk{margin-left:auto;border:0;background:none;color:var(--muted);font:700 .74rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bvfs-canvas .bvfs-wt{width:100%;border:0;background:transparent;color:var(--text);font-size:1.7rem;padding:2px 0;outline:none;border-bottom:1.5px solid transparent}
+.bvfs-canvas .bvfs-wt:focus{border-bottom-color:var(--fa)}
+.bvfs-canvas .scr .bvfs-desc{margin-top:6px}
+.bvfs-canvas .scr-btn,.bvfs-canvas .bvfs-submitrow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.bvfs-canvas .bvfs-submitrow{margin:6px 0 4px}
+.bvfs-canvas .bvfs-btnin{field-sizing:content;min-width:90px;max-width:320px;height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--fa);color:#fff;font:700 .92rem 'Plus Jakarta Sans',sans-serif;text-align:center;cursor:text;box-shadow:0 10px 22px -14px var(--fa)}
+.bvfs-canvas.rd-sharp .bvfs-btnin{border-radius:4px}.bvfs-canvas.th-soft .bvfs-btnin{border-radius:999px}
+.bvfs-canvas .bvfs-btnin::placeholder{color:rgba(255,255,255,.75)}
+.bvfs-canvas .bvfs-btnin:focus{outline:3px solid color-mix(in srgb,var(--fa) 35%,transparent);outline-offset:2px}
+.bvfs-canvas .scr-btn .hint,.bvfs-canvas .bvfs-submitrow .hint{font-size:.72rem;color:var(--muted);opacity:0;transition:opacity .15s}
+.bvfs-canvas .scr-btn:hover .hint,.bvfs-canvas .bvfs-submitrow:hover .hint,.bvfs-canvas .bvfs-btnin:focus+.hint{opacity:1}
+.bvfs-canvas.ly-split .bvfs-card.head{border-left:8px solid var(--fa)}
+/* rail sits beside the canvas */
+#bvfs .bvfs-stage.build .bvfs-rail{position:sticky!important;left:auto!important;right:auto!important;bottom:auto!important;top:24px!important;transform:none!important;display:grid!important;align-self:start!important;margin:24px 12px 0!important;z-index:5}
+/* design panel */
+.bvfs-dpanel{overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--border);background:var(--card);padding:14px 14px 60px;scrollbar-width:thin}
+.bvfs-dpanel .bvfs-set{max-width:none!important;gap:12px!important}
+.bvfs-dpanel .bvfs-set .bvfs-card{padding:16px!important;box-shadow:none!important;border-radius:14px!important}
+.bvfs-dpanel .bvfs-set h3{font-size:1.02rem!important}
+.bvfs-dpanel .bvfs-set .sub{font-size:.76rem!important;margin-bottom:12px!important}
+.bvfs-dpanel .bvfs-themes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.bvfs-dpanel .bvfs-theme span{display:none!important}
+.bvfs-dpanel .bvfs-lays{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.bvfs-dpanel .bvfs-lay span{display:none!important}
+.bvfs-dpanel .bvfs-set .line{flex-wrap:wrap;gap:8px 12px!important;padding:12px 0!important}
+.bvfs-dpanel .bvfs-set .line>div:first-child{flex:1 1 140px;min-width:0}
+.bvfs-dpanel .bvfs-seg{flex-wrap:wrap}
+.bvfs-dpanel .bvfs-seg button{padding:0 9px!important;font-size:.72rem!important}
+/* share */
+.bvfs-qr{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bvfs-qr .qr{width:168px;height:168px;padding:8px;border-radius:14px;background:#fff;border:1px solid var(--border);display:grid;place-items:center}
+.bvfs-qr .qr svg{width:100%;height:100%}
+.bvfs-qr .qr .sub{font-size:.74rem;text-align:center;color:#7b6f95}
+/* start: pick a look */
+.bvfs-start{position:absolute;inset:0;z-index:60;background:rgba(20,14,48,.46);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.bvfs-start .box{width:min(980px,100%);max-height:calc(100% - 20px);overflow:auto;background:var(--card);color:var(--text);border-radius:22px;padding:26px 28px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+.bvfs-start h2{margin:0;font:400 1.7rem 'Marcellus',Georgia,serif}
+.bvfs-start .s{margin:4px 0 16px;color:var(--muted);font-size:.88rem}
+.bvfs-start .bvfs-themes{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}
+.bvfs-start .lab{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.bvfs-stl{display:flex;flex-wrap:wrap;gap:8px}
+.bvfs-stl button{padding:9px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 .82rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.bvfs-stl button:hover{border-color:#b3a9ff}
+.bvfs-stl button.on{border-color:#817eff;background:color-mix(in srgb,#817eff 12%,var(--card));box-shadow:0 0 0 3px rgba(129,126,255,.16)}
+.bvfs-start .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+@media (max-width:1100px){#bvfs .bvfs-stage.design{grid-template-columns:minmax(0,1fr) minmax(320px,360px)!important}#bvfs .bvfs-stage.build{grid-template-columns:minmax(0,1fr) 68px!important}.bvfs-outline{display:none}#bvfs .bvfs-main.withpv{grid-template-columns:minmax(0,1fr)!important}#bvfs .bvfs-main.withpv .bvfs-prevwrap{display:none!important}.bvfs-start .bvfs-themes{grid-template-columns:repeat(3,minmax(0,1fr))!important}#bvfs .bvfs-top{grid-template-columns:minmax(0,1fr) auto!important}#bvfs .bvfs-steps{grid-column:1/-1!important;grid-row:2!important}}
+@media (max-width:760px){#bvfs .bvfs-stage.design{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 46%!important}#bvfs .bvfs-stage.build{grid-template-columns:minmax(0,1fr)!important}#bvfs .bvfs-stage.build .bvfs-rail{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:14px!important;top:auto!important;display:flex!important}.bvfs-dpanel{border-left:0;border-top:1px solid var(--border)}.bvfs-canvas{padding:18px 12px 120px}#bvfs .bvfs-steps button{padding:0 9px!important}}
+</style>
 
 <style id="polish-1201">
 /* menu bar: more room between Insert · Format · Data · Forms · Tools · View */

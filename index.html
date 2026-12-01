@@ -10733,7 +10733,7 @@ function openGridAlert(route){ go("grids"); if(route) setTimeout(function(){ try
 var _gridsPendingOpen=null;
 function openGridReport(gid,tid){ go("grids"); var m={type:"grids:open",grid:gid,tab:tid}; if(_gridsFrame&&_gridsAcctSent!==null) setTimeout(function(){ gridsPost(m); },60); else _gridsPendingOpen=m; }
 
-var GRIDS_VER="2026-12-01-polish-47";   /* bump when Grids changes so browsers don't keep an old copy of the frame */
+var GRIDS_VER="2026-12-01-studio-48";   /* bump when Grids changes so browsers don't keep an old copy of the frame */
 function gridsSrc(){ return (/\/grids\/[^\/]*$/i.test(location.pathname) ? "index.html" : "grids/index.html")+"?embed=1&v="+GRIDS_VER; }   /* the folder is "grids" (lowercase) — web hosts are case-sensitive */
 function gridsDB(){ return data.grids||{v:1,folders:{},sheets:{},deleted:{}}; }
 function _gridsOrigin(){ return (location.protocol!=="file:"&&location.origin&&location.origin!=="null")?location.origin:"*"; }   /* only our own site; "*" only when opened from disk */
@@ -10913,5 +10913,42 @@ try{ renderGridReports(); }catch(e){}
 .nib.on{background:rgba(255,255,255,.22)}
 .nib-del:hover{background:rgba(214,85,76,.22)!important}
 </style>
+
+<script id="mm2-js">
+/* Mind map: the right-click menu closes on any press outside it; Ctrl/⌘ + drag drags a copy */
+(function(){
+ function closeMenu(){ if(typeof mmCtxClose==='function') mmCtxClose(); }
+ document.addEventListener('pointerdown',function(e){ if(document.querySelector('.mm-ctx')&&!(e.target.closest&&e.target.closest('.mm-ctx'))) closeMenu(); },true);
+ document.addEventListener('wheel',function(e){ if(document.querySelector('.mm-ctx')&&!(e.target.closest&&e.target.closest('.mm-ctx'))) closeMenu(); },{capture:true,passive:true});
+ window.addEventListener('blur',closeMenu); document.addEventListener('visibilitychange',closeMenu);
+ var cp=null;
+ document.addEventListener('pointerdown',function(e){
+  if(!(e.ctrlKey||e.metaKey)||e.button!==0||e.shiftKey) return;
+  var svg=document.getElementById('mmSvg'); if(!svg||!svg.contains(e.target)) return;
+  if(e.target.isContentEditable||e.target.closest('.mm-port')||e.target.closest('.mm-handle')) return;
+  var node=e.target.closest('.mm-node'); if(!node||typeof mmData!=='function'||typeof MM==='undefined'||MM.connect||MM.selectMode) return;
+  var d=mmData(), id=node.dataset.id;
+  var ids=(MM.selSet&&MM.selSet.length>1&&MM.selSet.indexOf(id)>=0)?MM.selSet.slice():[id];
+  try{ mmPush(); }catch(_){}
+  var map={}, made=[], moved=[];
+  ids.forEach(function(oid){ var n=mmNode(oid); if(!n) return; var c=JSON.parse(JSON.stringify(n)); c.id=uid(); map[oid]=c.id; d.nodes.push(c); made.push(c.id); });
+  /* the copies stay where the originals were and keep the links; the dragged ones are the new copies */
+  var inner=[];
+  d.edges.forEach(function(ed){ var a=map[ed.from], b=map[ed.to]; if(a&&b) inner.push(JSON.parse(JSON.stringify(ed))); if(a||b){ moved.push({e:ed,from:ed.from,to:ed.to}); if(a) ed.from=a; if(b) ed.to=b; } });
+  var added=inner.map(function(ed){ ed.id=uid(); d.edges.push(ed); return ed.id; });
+  cp={map:map,made:made,moved:moved,added:added};
+ },true);
+ document.addEventListener('pointerup',function(){
+  if(!cp) return; var c=cp; cp=null;
+  var dragged=(MM.drag&&MM.drag.moved)||(MM.mdrag&&MM.mdrag.moved);
+  if(dragged){ setTimeout(function(){ try{ mmSave(); mmDraw(); if(typeof toast==='function') toast(c.made.length===1?'Copied':'Copied '+c.made.length+' nodes'); }catch(_){} },0); return; }
+  var d=mmData();
+  d.nodes=d.nodes.filter(function(n){ return c.made.indexOf(n.id)<0; });
+  d.edges=d.edges.filter(function(e){ return c.added.indexOf(e.id)<0; });
+  c.moved.forEach(function(m){ m.e.from=m.from; m.e.to=m.to; });
+  setTimeout(function(){ try{ mmDraw(); }catch(_){} },0);
+ },true);
+})();
+</script>
 </body>
 </html>

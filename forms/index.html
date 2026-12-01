@@ -520,7 +520,7 @@ body:not(.T-paper) .f{padding:26px 28px!important;gap:12px!important}
  if(PREVIEW){document.body.insertAdjacentHTML('beforeend','<span class="pvbadge">Preview</span>');
   window.addEventListener('message',e=>{if(e.source!==window.parent)return;if(location.protocol!=='file:'&&e.origin!==location.origin)return;const m=e.data||{};
    if(m.type==='bvf:def'){let _j='';try{_j=JSON.stringify([m.def,m.screen,m.focus,m.prefer,!!m.top]);}catch(_){}if(_j&&_j===window.__lastPv&&!m.jump)return;window.__lastPv=_j;const first=!def;def=m.def||{};PREFER=m.prefer||null;pvScreen=m.screen||null;if(pvScreen!=='welcome')welcomed=true;else welcomed=false;const y=window.scrollY;if(m.focus){const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.focus));if(k>=0&&(def.style||{}).paging!=='single')pageIx=k;}focusId=m.focus||null;draw(true);if(m.top)window.scrollTo(0,0);else if(!first&&!m.jump)window.scrollTo(0,y);if(m.jump&&focusId)markFocus(focusId,true);}
-   else if(m.type==='bvf:focus'){const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.id));if(k>=0&&k!==pageIx&&(def.style||{}).paging!=='single'){pageIx=k;draw(true);}markFocus(m.id,true);}});
+   else if(m.type==='bvf:focus'){if(!def)return;const P=pages();const k=P.findIndex(p=>p.some(x=>x.id===m.id));if(k>=0&&k!==pageIx&&(def.style||{}).paging!=='single'){pageIx=k;draw(true);}markFocus(m.id,true);}});
   window.parent.postMessage({type:'bvf:ready'},location.protocol==='file:'?'*':location.origin);return;}
  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){state('warn','Form not found','Check the link you were given.');return;}
  if(!window.supabase){state('warn','Could not load the form','Check your connection and try again.');return;}
