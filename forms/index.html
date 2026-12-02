@@ -504,6 +504,8 @@ html.QZ-exam [data-nav=back]{display:none!important}
 .qz-toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;z-index:60;padding:10px 18px;border-radius:999px;background:#2a1d44;color:#fff;font-weight:600;font-size:.84rem;transition:opacity .2s,transform .2s;pointer-events:none}
 .qz-toast.on{opacity:1;transform:translate(-50%,0)}
 .qz-confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+html.bgfix body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--pgbg);pointer-events:none}
+html.GL .card{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
 .qz-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .qz-facts li{padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:.8rem;font-weight:700}
 .wa-center .qz-facts{justify-content:center}
@@ -523,6 +525,10 @@ html.pg-dark .actions .btn.ghost{color:#fff!important;border-color:rgba(255,255,
 html.pg-light .prog small,html.pg-light .actions .hint,html.pg-light .qz-roundnote,html.pg-light .prog .pct small{color:#4b3f66!important}
 html.pg-light .foot:not([style*="color"]){color:#4b3f66!important}
 html.pg-light .prog{background:none!important}
+.card.sec.sc-on{background:var(--sc)!important;border-color:var(--sc)!important}
+.card.sec.sc-on::before,.card.sec.sc-on::after{opacity:0}
+.card.sec.sc-dk h2,.card.sec.sc-dk .rt,.card.sec.sc-dk .rt *,.card.sec.sc-dk p{color:#fff!important}
+.card.sec.sc-lt h2,.card.sec.sc-lt .rt,.card.sec.sc-lt .rt *,.card.sec.sc-lt p{color:#2a1d44!important}
 .card.sec .sec-img{display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:12px;margin:0 0 16px}
 </style>
 <script id="bv-cert">/* Certificate — one renderer for the studio preview and the public form. Returns a full HTML page. */
@@ -749,6 +755,10 @@ function bvCertDocMany(c,list,o){o=o||{};var docs=(list||[]).map(function(d){ret
     if(!QZ.certNo)QZ.certNo=bvCertCode(Object.assign({},num,{mode:'random'}));if(q.certCol)out[q.certCol]=QZ.certNo;}}
   return await supa.from('form_responses').insert({form_id:id,answers:out});}
  function qzFromServer(d,vis){if(!d||d.got==null)return null;const all=def.fields||[];return {got:+d.got,max:+d.max,pct:+d.pct,passed:(d.pass>0)?!!d.passed:null,pass:+d.pass||0,topics:d.topics||{},rows:(d.rows||[]).map(r=>({x:all.find(x=>x.id===r.id),frac:+r.frac,g:+r.frac>=1,pts:+r.pts,correct:r.correct,fb:r.fb||null})).filter(r=>r.x),server:true};}
+ /* section colours */
+ function secDark(x){const c=x.color;if(!/^#[0-9a-f]{6}$/i.test(c||''))return null;if(x.tone==='light')return true;if(x.tone==='dark')return false;return lum(c.slice(1))<.4;}
+ function secCls(x){const d=secDark(x);return d==null?'':' sc-on '+(d?'sc-dk':'sc-lt');}
+ function secSty(x){return secDark(x)==null?'':' style="--sc:'+x.color+'"';}
  /* quiz facts on the welcome screen */
  function qzFacts(){const q=def&&def.quiz;if(!q||!q.on||(def.welcome||{}).qfacts==='off')return '';const ar=isAR();const n=(def.fields||[]).filter(x=>isQ(x)&&(x.points!=null||x.graded||x.correct!=null||x.manual)).length,b=+q.bank||0,cnt=b&&b<n?b:n;const F=[];
   if(cnt)F.push(ar?cnt+' أسئلة':cnt+' question'+(cnt===1?'':'s'));
@@ -830,13 +840,13 @@ function bvCertDocMany(c,list,o){o=o||{};var docs=(list||[]).map(function(d){ret
   const th=st.theme&&st.theme!=='brand'?st.theme:'';const BS=document.body.style;['--r','--ri','--hf','--hw','--hl'].forEach(k=>{BS.removeProperty(k);S.removeProperty(k);});if(st.radius||!th){const R={round:['18px','12px'],soft:['10px','8px'],sharp:['4px','4px']}[st.radius||'round']||['18px','12px'];BS.setProperty('--r',R[0]);BS.setProperty('--ri',R[1]);}
   if(st.font==='rounded'){BS.setProperty('--hf',"'Nunito','Plus Jakarta Sans',sans-serif");BS.setProperty('--hw','800');BS.setProperty('--hl','0');}else if(st.font==='arabic'){BS.setProperty('--hf',"'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif");BS.setProperty('--hw','700');BS.setProperty('--hl','0');}else if(st.font==='modern'){BS.setProperty('--hf',"'Plus Jakarta Sans',system-ui,sans-serif");BS.setProperty('--hw','700');BS.setProperty('--hl','-.015em');}else if(st.font==='classic'&&th){BS.setProperty('--hf',"'Marcellus',Georgia,serif");BS.setProperty('--hw','400');BS.setProperty('--hl','0');}
   S.setProperty('--coverh',{s:'170px',m:'240px',l:'340px'}[st.coverH||'m']||'240px');
-  const B=document.body.style,bt=st.bgType||'theme';B.background='';S.removeProperty('--footc');S.removeProperty('--onbg');
+  const B=document.body.style,bt=st.bgType||'theme';B.background='';document.documentElement.classList.remove('bgfix');S.removeProperty('--footc');S.removeProperty('--onbg');
   if(bt==='gradient')B.background='radial-gradient(1100px 560px at 0% -10%,rgba('+rgb+',.24),transparent 60%),radial-gradient(900px 520px at 110% 0%,rgba(255,179,171,.26),transparent 60%),var(--bg)';
   else if(bt==='color'&&okHex(st.bgColor)){B.background=st.bgColor;const dk=lum(st.bgColor.slice(1))<.35;S.setProperty('--footc',dk?'rgba(255,255,255,.78)':'#6a5f86');S.setProperty('--onbg',dk?'#fff':'#2a1d44');}
-  else if(bt==='image'&&st.bgImage){const d=+st.bgDim||0;B.background='linear-gradient(rgba(13,9,38,'+d+'),rgba(13,9,38,'+d+')),url("'+String(st.bgImage).replace(/"/g,'')+'") center/cover fixed';S.setProperty('--footc',d>=.3?'rgba(255,255,255,.82)':'#2a1d44');S.setProperty('--onbg',d>=.3?'#fff':'#2a1d44');}
+  else if(bt==='image'&&st.bgImage){const d=+st.bgDim||0;B.background='linear-gradient(rgba(13,9,38,'+d+'),rgba(13,9,38,'+d+')),url("'+String(st.bgImage).replace(/"/g,'')+'") center/cover';document.documentElement.style.setProperty('--pgbg',B.background);B.background='transparent';document.documentElement.classList.add('bgfix');S.setProperty('--footc',d>=.3?'rgba(255,255,255,.82)':'#2a1d44');S.setProperty('--onbg',d>=.3?'#fff':'#2a1d44');}
   document.body.className='L-'+(st.layout||'classic')+' P-'+(st.paging||'single')+' H-'+(st.header||'card')+' B-'+bt+(st.align==='center'?' center':'')+(th?' T-'+th:'');document.title=def.title||'Form';}
  function qnum(x){return (def.fields||[]).filter(y=>isQ(y)&&!(y.hidden&&prefilled.has(y.id))).indexOf(x)+1;}
- function itemHTML(x){if(x.kind==='section')return '<section class="card sec'+(x.image?' wimg':'')+'" data-id="'+esc(x.id)+'">'+(x.image?'<img class="sec-img" src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'<h2>'+pipe(x.label||'Untitled section')+'</h2>'+(x.help?'<div class="rt">'+rich(x.helpHtml,x.help)+'</div>':'')+'</section>';
+ function itemHTML(x){if(x.kind==='section')return '<section class="card sec'+(x.image?' wimg':'')+secCls(x)+'" data-id="'+esc(x.id)+'"'+secSty(x)+'>'+(x.image?'<img class="sec-img" src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'<h2>'+pipe(x.label||'Untitled section')+'</h2>'+(x.help?'<div class="rt">'+rich(x.helpHtml,x.help)+'</div>':'')+'</section>';
   if(x.hidden&&prefilled.has(x.id))return '';
   if(x.kind==='image')return x.url?'<div class="card blk s-'+(x.size||'m')+'" data-id="'+esc(x.id)+'"><figure><img src="'+esc(x.url)+'" alt="'+esc(x.caption||'')+'" loading="lazy">'+(x.caption?'<figcaption>'+esc(x.caption)+'</figcaption>':'')+'</figure></div>':'';
   const i=esc(x.id),req=x.required?'<span class="star" aria-hidden="true">*</span>':'',lid='l_'+i;const _st=def.style||{};const showN=_st.numStyle?_st.numStyle!=='none':_st.numbers!==false;
