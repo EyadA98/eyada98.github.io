@@ -10696,7 +10696,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   return '<section class="bvfs-card q active" data-q="'+x.id+'" draggable="true"><span class="bvfs-grip">'+UI.grip+'</span><div class="bvfs-row"><span class="bvfs-num">'+numOf(x)+'</span><div><input class="bvfs-q" data-f="label" value="'+escAttr(x.label||'')+'" placeholder="Question" aria-label="Question">'+richBox('f:help',x,'help','bvfs-help','Description (optional)','Question description')+'</div><div class="bvfs-dd"><button data-act="typemenu" aria-haspopup="menu" aria-expanded="'+(S.menu==='type')+'">'+IC[x.kind]+(x.calc?'Calculated':kname(x.kind))+'<span class="cv">'+UI.chev+'</span></button>'+(S.menu==='type'?typeMenu('type',x.kind):'')+'</div></div>'
    +(x.image?'<div class="bvfs-qimg"><img src="'+escAttr(x.image)+'" alt=""><div class="x"><button data-act="qimg" aria-label="Replace image" title="Replace image">'+UI.swap+'</button><button data-act="qimgx" aria-label="Remove image" title="Remove image">'+UI.x+'</button></div></div>':'')
    +'<div class="bvfs-body">'+bodyHTML(x)+'</div>'+(qzOn()&&gradable(x)&&S.akey===x.id?akeyHTML(x):'')+lg+foot((qzOn()&&gradable(x)?'<button type="button" class="bvfs-akbtn'+(S.akey===x.id?' on':'')+(hasKey(x)?' set':'')+'" data-act="akey" title="Answer key">'+CHK+(hasKey(x)?(+x.points||1)+' pt'+((+x.points||1)===1?'':'s'):'Answer key')+'</button>':'')+'<button class="bvfs-ib" data-act="qimg" aria-label="Add image" title="Add an image">'+IC.image+'</button>','Saves to <b>'+esc(c?c.name:'')+'</b>')+'</section>';}
- function typeMenu(ctx,cur,cls){return '<div class="bvfs-menu '+(cls||'')+'" role="menu"><div class="cap">'+(ctx==='type'?'Change type':'Question')+'</div>'+KINDS.map(([k,l])=>'<button role="menuitem" data-kind="'+k+'" data-ctx="'+ctx+'" class="'+(cur===k?'on':'')+'">'+IC[k]+l+'</button>').join('')+(ctx!=='type'?'<div class="cap">Layout</div><button role="menuitem" data-block="section">'+IC.section+'Title & description</button><button role="menuitem" data-block="image">'+IC.image+'Image</button>':'')+'</div>';}
+ function typeMenu(ctx,cur,cls){return '<div class="bvfs-menu '+(cls||'')+'" role="menu"><div class="cap">'+(ctx==='type'?'Change type':'Question')+'</div>'+KINDS.map(([k,l])=>'<button role="menuitem" data-kind="'+k+'" data-ctx="'+ctx+'" class="'+(cur===k?'on':'')+'">'+IC[k]+l+'</button>').join('')+(ctx!=='type'?'<div class="cap">Layout</div><button role="menuitem" data-block="section">'+IC.section+'Title & description</button><button role="menuitem" data-block="image">'+IC.image+'Image</button><div class="cap">Ready-made</div><button role="menuitem" data-qgopen>'+QGIC+'Question groups…</button>':'')+'</div>';}
  function colsMenu(cls){const f=F(),avail=S.sh.columns.filter(c=>!c.hidden&&kindOf(c)&&!f.fields.some(x=>x.id===c.id));return '<div class="bvfs-menu '+(cls||'')+'" role="menu"><div class="cap">Columns not in the form</div>'+(avail.length?avail.map(c=>'<button role="menuitem" data-addcol="'+c.id+'">'+IC[kindOf(c)]+esc(c.name)+'</button>').join(''):'<div class="cap" style="text-transform:none;letter-spacing:0;font-weight:500">Every column is already in the form.</div>')+'</div>';}
  function bodyHTML(x){if((x.kind==='choice'||x.kind==='multi')&&(x.src||(x.slots&&x.kind==='choice')))return optModeHTML(x)+(x.src?srcHTML(x):slotsHTML(x));if(x.kind==='choice'||x.kind==='multi'){const m=x.kind==='multi'?' multi':'';return optModeHTML(x)+'<div class="bvfs-opts">'+(x.options||[]).map((o,i)=>'<div class="bvfs-opt'+m+'"><i></i><input data-opt="'+i+'" value="'+escAttr(o)+'" aria-label="Option '+(i+1)+'">'+capIn(x,o)+'<button data-delopt="'+i+'" aria-label="Remove option" title="Remove option">'+UI.x+'</button></div>').join('')+'<div class="bvfs-opt add'+m+'"><i></i><input data-newopt placeholder="Add option" aria-label="Add option"><span></span></div></div>'+capsLine(x);}
   if(x.kind==='rating')return '<div class="bvfs-stars">'+STAR.repeat(5)+'</div>';
@@ -10895,7 +10895,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  function cdSetCfg(v){if(_cdKind==='ticket')F().ticket.design=v;else qzOf().certCfg=v;}
  function cdWH(c){if(c&&c.kind==='ticket')return bvTicketSize(c);const land=!c||c.orient!=='portrait';return {W:land?1123:794,H:land?794:1123,mmW:land?297:210,mmH:land?210:297};}
  function tkSampleData(){const f=F(),t=f.ticket||{},d=tkDesign(),ar=f.lang==='ar';const ans=q=>{const x=f.fields.find(y=>y.id===q);if(!x)return 'Answer';if(x.kind==='choice'||x.kind==='multi')return (x.options||[])[0]||'Answer';if(x.kind==='date')return '2027-02-07';if(x.kind==='number')return '3';if(x.kind==='yesno')return 'Yes';return String(x.label||'Answer').slice(0,24);};
-  return {name:ar?'سارة الحربي':'Sara Ali',tag:t.tagQ?ans(t.tagQ):(d.tag||''),det:(t.det||[]).filter(z=>z&&String(z.l||'').trim()&&(z.q||String(z.v||'').trim())).map(z=>({l:z.l,v:z.q?ans(z.q):z.v})),code:'Y5FA-ABX',qr:_tkQR,qrm:_tkQRM,logo:(f.style||{}).logo||'',acc:accHexOf(f.style||{}),ar,id:'Y5FA-ABX',title:f.title||''};}
+  return {name:ar?'سارة الحربي':'Sara Ali',tag:t.tagQ?ans(t.tagQ):(d.tag||''),det:(t.det||[]).filter(z=>z&&String(z.l||'').trim()&&(z.q||String(z.v||'').trim())).map(z=>({l:z.l,v:z.q?ans(z.q):z.v})),code:'Y5FA-ABX',qr:_tkQR,qrm:_tkQRM,ans:Object.fromEntries(f.fields.filter(x=>isQ(x)&&x.kind!=='file').map(x=>[String(x.label||'').trim().toLowerCase(),ans(x.id)]).filter(z=>z[0])),logo:(f.style||{}).logo||'',acc:accHexOf(f.style||{}),ar,id:'Y5FA-ABX',title:f.title||''};}
  function tkLoadQR(){if(_tkQR)return Promise.resolve();return loadQR().then(qr=>{const q=qr(0,'M');q.addData('Y5FA-ABX');q.make();_tkQR=q.createSvgTag({cellSize:4,margin:0,scalable:true});const n=q.getModuleCount();let b='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)b+=q.isDark(r,c)?'1':'0';_tkQRM={n,b};}).catch(()=>{});}
  function tkOpen(){Object.assign(CD_B,{thead:'Event name',tlogo:'Logo',tname:'Person’s name',ttag:'Tag',tdet:'Details',tqr:'QR code'});Object.assign(CD_BH,{thead:'Change the words in Wording.',tlogo:'Uses the logo from Design → Header.',tname:'Filled in with each person’s name.',ttag:'Set it in Wording, or use an answer (Settings → Event ticket).',tdet:'Pick the details in Settings → Event ticket.',tqr:'Each person gets their own code.'});
   _cdKind='ticket';tkDesign();certOpen();const d=document.getElementById('bvfsCertD');if(d){d.classList.add('tkd');d.setAttribute('aria-label','Ticket designer');const s1=d.querySelector('.cd-ttl small'),h2=d.querySelector('.cd-ttl h2'),hi=d.querySelector('.cd-hint');if(s1)s1.textContent='Event ticket';if(h2)h2.textContent='Ticket designer';if(hi)hi.textContent='Sample name and code. Each person gets their own name, details and QR code.';d.querySelector('#bvfsCdPanel')?.setAttribute('aria-label','Ticket settings');}
@@ -10915,6 +10915,9 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
    editorial:'<div class="ta" style="background:#fbf9f6"><div class="tc t0 flat" style="background:none;border:0"><em class="ser big"></em></div><i class="tq flat" style="background:none;border:0;border-top:1px solid #d9d2c6"><b class="num" style="color:'+A+'">1</b><u class="ul"></u></i><i class="tq flat" style="background:none;border:0;border-top:1px solid #d9d2c6"><b class="num" style="color:'+A+'">2</b><u class="ul"></u></i></div>',
    mono:'<div class="ta" style="background:#f2f2f2"><div class="tc t0" style="border-radius:1px;border:1px solid #111;box-shadow:none"><em class="bold" style="background:#111"></em></div>'+row('border-radius:1px;border:1px solid #111;box-shadow:none','background:#111')+row('border-radius:1px;border:1px solid #111;box-shadow:none','background:#111')+'</div>',
    sunrise:'<div class="ta" style="background:linear-gradient(180deg,#ffe9e2,#f6f1ff 60%)"><div class="tc t0" style="border-radius:8px;background:linear-gradient(120deg,#ffb3ab,color-mix(in srgb,'+A+' 70%,#fff))"><em class="ser"></em></div>'+row('border-radius:8px;border-left:3px solid '+A)+row('border-radius:8px;border-left:3px solid '+A)+'</div>'};return M[k]||'';}
+ function tkAnsHTML(){const f=F(),qs=f.fields.filter(x=>isQ(x)&&x.kind!=='file'&&String(x.label||'').trim());
+  return '<section class="bvfs-card"><h3>Answers from the form</h3><p class="sub">Add any answer as a text box — it changes for each person. Move, resize and style it like any text. Type around it, e.g. “Team: {Team name}”.</p>'+(qs.length?'<div class="tk-ans">'+qs.map(x=>'<button type="button" data-tkans="'+escAttr(x.id)+'">'+UI.plus+'<span>'+esc(String(x.label).trim().slice(0,44))+'</span></button>').join('')+'</div>':'<p class="cd-tip">Add questions to the form first.</p>')+'</section>';}
+ function tkInsKeys(){const f=F();return [['name','Name'],['id','Ticket code'],['date','Date']].concat(f.fields.filter(x=>isQ(x)&&x.kind!=='file'&&String(x.label||'').trim()).map(x=>[String(x.label).trim(),String(x.label).trim().slice(0,28)]));}
  function tkPanelHTML(){const c=tkDesign(),f=F(),st=f.style||{},fa=accHexOf(st),t=f.ticket||{};
   const cs=(k,opts,cur)=>'<div class="bvfs-seg" data-cseg="'+k+'">'+opts.map(([v,l])=>'<button type="button" data-val="'+v+'" class="'+(String(cur!==undefined?cur:c[k])===String(v)?'on':'')+'">'+l+'</button>').join('')+'</div>';
   const line=(tt,d,ctl)=>'<div class="line"><div><strong>'+tt+'</strong>'+(d?'<span class="d">'+d+'</span>':'')+'</div>'+ctl+'</div>';
@@ -10929,7 +10932,8 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   const tpls='<div class="tk-lays">'+Object.keys(BV_TK_TPL).map(k=>'<button type="button" class="'+(c.tpl===k?'on':'')+'" data-ctpl="'+k+'" aria-pressed="'+(c.tpl===k)+'"><span class="tkmini tm-'+k+'"><i class="a"></i><i class="b"></i><i class="q"></i></span><strong>'+TN[k]+'</strong></button>').join('')+'</div>';
   return selH+'<section class="bvfs-card"><h3>Design</h3><p class="sub">Start from a ready design — '+BV_TK_PRESETS.length+' tickets and badges — then change anything.</p><button type="button" class="btn pri tk-galbtn" data-tkgal>'+TKGIC+'Browse designs'+(pr?'<span>Now: '+esc(pr[1])+'</span>':'')+'</button><div class="lab" style="margin-top:14px">Layout</div>'+tpls+'<p class="cd-tip">Switching layout puts moved items back in place.</p></section>'
    +'<section class="bvfs-card"><h3>QR code</h3>'+line('Dots','',cs('qrStyle',[['square','Square'],['rounded','Rounded'],['dots','Dots']]))+line('Corners','',cs('qrEye',[['square','Square'],['round','Round'],['circle','Circle']]))+line('Corners in the accent colour','',sw2('qrEyeAcc'))+'<div class="fld"><span>Colour</span>'+cols('qrColor',[['','Black','#111111'],['#1f1640','Plum'],['#4a38b5','Midnight'],['#2f9e8f','Mint'],['#8a5a00','Bronze']])+'</div><p class="cd-tip">Keep the QR dark on its white square so phones can scan it.</p></section>'
-   +certElsList().replace('Add to the certificate','Add to the ticket').replace('including the title, name and bottom row','including the event name, name, details and QR code')
+   +certElsList().replace('Add to the certificate','Add to the ticket')
+   +tkAnsHTML().replace('including the title, name and bottom row','including the event name, name, details and QR code')
    +'<section class="bvfs-card"><h3>Wording</h3>'+txt('title','Event name',f.title||'PMC 2027')+txt('sub','Line under it','e.g. Project Management Championship · Day 1')+(t.tagQ?'<p class="cd-tip">The tag shows each person’s answer — change it in Settings → Event ticket.</p>':txt('tag','Tag next to the name','e.g. Participant'))+line('Language','Match form follows the form’s language.',cs('lang',[['auto','Match form'],['en','English'],['ar','العربية']]))+'</section>'
    +'<section class="bvfs-card"><h3>Show</h3>'+line('Tag','',sw('showTag'))+line('Details','Chosen in Settings → Event ticket.',sw('showDet'))+line('Code under the QR','',sw('showCode'))+'</section>'
    +'<section class="bvfs-card"><h3>Colours</h3><div class="fld"><span>Accent</span>'+cols('accent',[['','Form accent',fa],['#817eff','Lavender'],['#4a38b5','Midnight'],['#f08a7e','Peach'],['#2f9e8f','Mint'],['#b08d57','Gold']])+'</div>'
@@ -11000,6 +11004,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
    if(t.closest('[data-act=checkin]')){ckOpen();return true;}
    if(t.closest('[data-act=tkdesign]')){tkOpen();return true;}
    if(t.closest('[data-tkgal]')){tkGallery();return true;}
+   if((x=t.closest('[data-tkans]'))&&_cdKind==='ticket'){const q=item(x.dataset.tkans);if(!q)return true;const c=tkDesign(),e=certElNew('text');e.text='{'+String(q.label).trim()+'}';e.size=11;e.align='left';e.w=36;e.x=30;e.y=Math.min(88,30+((c.els||[]).filter(z=>z.type==='text').length*9)%55);c.els.push(e);_cdSel=e.id;_cdMS=[];certSave(true);return true;}
    if(t.closest('[data-tkgalx]')||(t.classList&&t.classList.contains('tk-gal'))){document.querySelector('#bvfsCertD .tk-gal')?.remove();return true;}
    if((x=t.closest('[data-ctkp]'))){const pr=BV_TK_PRESETS.find(z=>z[0]===x.dataset.ctkp);if(pr){const c=tkDesign();Object.assign(c,JSON.parse(JSON.stringify(pr[2])),{preset:pr[0],off:{}});_cdSel=null;_cdMS=[];document.querySelector('#bvfsCertD .tk-gal')?.remove();certSave(true);certFit();}return true;}
    return false;},
@@ -11020,6 +11025,139 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
     const keep=[S.sh,S.form];S.sh=sh;S.form=f;let changed=false,dfn=null;try{f.fields.forEach(x=>{if(!x.src||(x.kind!=='choice'&&x.kind!=='multi'))return;const v=srcValues(x.src);if(v&&v.join('\u0001')!==(x.options||[]).join('\u0001')){setOpts(x,v);changed=true;}});if(changed){S._pub=true;try{dfn=defn();}finally{S._pub=false;}}}catch(e){console.warn(e);}finally{S.sh=keep[0];S.form=keep[1];}
     if(changed&&dfn){try{await ask('grids:form:publish',{form:{doc_id:d.id,tab_id:f.remoteTab||sh.id,definition:dfn,is_open:f.is_open!==false,key:null}});}catch(e){console.warn(e);}}}}}}
  try{if(typeof afterEdit==='function'){const _ae=afterEdit;afterEdit=function(){const r=_ae.apply(this,arguments);try{srcWatch();}catch(_){}return r;};}}catch(_){}
+
+ /* ===== question groups: ready-made sets of questions + my groups ===== */
+ const QGIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="5" rx="1.5"/><rect x="3" y="10" width="18" height="5" rx="1.5"/><path d="M3 19.5h11"/></svg>';
+ const QG_SA={mode:'pick',def:'SA'};
+ const QG=[
+  {k:'general',en:'General info',ar:'معلومات عامة',d:'Name, email, mobile and city.',da:'الاسم والبريد والجوال والمدينة.',q:[
+   {k:'text',en:'Full name',ar:'الاسم الكامل',req:1},
+   {k:'email',en:'Email',ar:'البريد الإلكتروني',req:1},
+   {k:'phone',en:'Mobile number',ar:'رقم الجوال',req:1,cc:QG_SA},
+   {k:'text',en:'City',ar:'المدينة'}]},
+  {k:'personal',en:'Personal',ar:'بيانات شخصية',d:'Date of birth, gender, nationality and ID.',da:'تاريخ الميلاد والجنس والجنسية والهوية.',q:[
+   {k:'date',en:'Date of birth',ar:'تاريخ الميلاد'},
+   {k:'choice',en:'Gender',ar:'الجنس',o:['Male','Female'],oa:['ذكر','أنثى']},
+   {k:'choice',en:'Nationality',ar:'الجنسية',o:'@cc'},
+   {k:'text',en:'National ID / Iqama number',ar:'رقم الهوية / الإقامة',val:{fmt:'sa_id'}}]},
+  {k:'student',en:'Student',ar:'طالب',d:'University, college, major, ID, year and GPA.',da:'الجامعة والكلية والتخصص والرقم الجامعي والمستوى والمعدل.',q:[
+   {k:'text',en:'University',ar:'الجامعة',req:1},
+   {k:'text',en:'College',ar:'الكلية'},
+   {k:'text',en:'Major',ar:'التخصص'},
+   {k:'text',en:'Student ID',ar:'الرقم الجامعي',val:{fmt:'digits'}},
+   {k:'choice',en:'Year of study',ar:'المستوى الدراسي',o:['1st year','2nd year','3rd year','4th year','5th year','Postgraduate'],oa:['السنة الأولى','السنة الثانية','السنة الثالثة','السنة الرابعة','السنة الخامسة','دراسات عليا']},
+   {k:'number',en:'GPA',ar:'المعدل التراكمي',h:'Out of 5',ha:'من 5',val:{min:0,max:5}}]},
+  {k:'pro',en:'Professional',ar:'مهني',d:'Job title, company, experience, LinkedIn and CV.',da:'المسمى الوظيفي وجهة العمل والخبرة ولينكدإن والسيرة الذاتية.',q:[
+   {k:'text',en:'Job title',ar:'المسمى الوظيفي',req:1},
+   {k:'text',en:'Company / organisation',ar:'جهة العمل'},
+   {k:'number',en:'Years of experience',ar:'سنوات الخبرة',val:{min:0,max:60,int:true}},
+   {k:'url',en:'LinkedIn profile',ar:'حساب لينكدإن'},
+   {k:'file',en:'CV',ar:'السيرة الذاتية',h:'PDF or Word',ha:'PDF أو Word',accept:'docs'}]},
+  {k:'team',en:'Team sign-up',ar:'تسجيل فريق',d:'Team name and size, then the same questions for each member.',da:'اسم الفريق وعدد أعضائه، ثم نفس الأسئلة لكل عضو.',q:[
+   {k:'text',en:'Team name',ar:'اسم الفريق',req:1},
+   {k:'choice',en:'Team size',ar:'عدد أعضاء الفريق',req:1,o:['1','2','3','4','5']},
+   {k:'section',en:'Member {n}',ar:'العضو {n}',rep:1,max:5},
+   {k:'text',en:'Full name',ar:'الاسم الكامل',req:1},
+   {k:'email',en:'Email',ar:'البريد الإلكتروني',req:1},
+   {k:'phone',en:'Mobile number',ar:'رقم الجوال',cc:QG_SA},
+   {k:'text',en:'Role in the team',ar:'الدور في الفريق'}]},
+  {k:'event',en:'Event sign-up',ar:'التسجيل في فعالية',d:'Days, dietary needs, a session time and how they heard.',da:'الأيام والاحتياجات الغذائية وموعد الجلسة ومصدر المعرفة.',q:[
+   {k:'multi',en:'Which days will you attend?',ar:'ما الأيام التي ستحضرها؟',req:1,o:['Day 1','Day 2','Day 3'],oa:['اليوم الأول','اليوم الثاني','اليوم الثالث']},
+   {k:'multi',en:'Dietary needs',ar:'احتياجات غذائية',o:['None','Vegetarian','Vegan','Gluten-free','Other'],oa:['لا يوجد','نباتي','نباتي صرف','خالٍ من الغلوتين','أخرى']},
+   {k:'choice',en:'Choose a session',ar:'اختر موعد الجلسة',h:'Set the real dates in Options → Time slots.',ha:'عدّل التواريخ من الخيارات ← مواعيد.',slots:1},
+   {k:'choice',en:'How did you hear about us?',ar:'كيف عرفت عنّا؟',o:['Social media','A friend','Email','Website','Other'],oa:['وسائل التواصل','صديق','البريد الإلكتروني','الموقع','أخرى']}]},
+  {k:'feedback',en:'Feedback',ar:'رأيك يهمنا',d:'Stars, a 0–10 recommend score, likes, improvements, come again.',da:'تقييم بالنجوم ومؤشر توصية من 0 إلى 10 وما أعجبك وما نحسّنه.',q:[
+   {k:'rating',en:'Overall, how was it?',ar:'ما تقييمك العام؟',req:1},
+   {k:'number',en:'How likely are you to recommend us to a friend?',ar:'ما مدى احتمال أن توصي بنا لصديق؟',h:'0 = not at all, 10 = extremely likely',ha:'0 = مستبعد تمامًا، 10 = مرجّح جدًا',req:1,val:{min:0,max:10,int:true}},
+   {k:'long',en:'What did you like most?',ar:'ما أكثر ما أعجبك؟'},
+   {k:'long',en:'What could we improve?',ar:'ما الذي يمكننا تحسينه؟'},
+   {k:'yesno',en:'Would you come again?',ar:'هل ستحضر مرة أخرى؟'}]},
+  {k:'emergency',en:'Emergency contact',ar:'جهة اتصال للطوارئ',d:'Name, relation and mobile.',da:'الاسم وصلة القرابة ورقم الجوال.',q:[
+   {k:'text',en:'Emergency contact name',ar:'اسم جهة الاتصال للطوارئ',req:1},
+   {k:'choice',en:'Relation',ar:'صلة القرابة',o:['Parent','Spouse','Sibling','Relative','Friend','Other'],oa:['أحد الوالدين','الزوج / الزوجة','أخ / أخت','قريب','صديق','أخرى']},
+   {k:'phone',en:'Emergency contact mobile',ar:'جوال جهة الاتصال للطوارئ',req:1,cc:QG_SA}]},
+  {k:'consent',en:'Consent',ar:'الموافقات',d:'Agree to the terms, photo consent and a newsletter opt-in.',da:'الموافقة على الشروط والتصوير والنشرة البريدية.',q:[
+   {k:'multi',en:'Terms and conditions',ar:'الشروط والأحكام',req:1,o:['I agree to the terms and conditions'],oa:['أوافق على الشروط والأحكام'],val:{min:1}},
+   {k:'yesno',en:'I agree to be photographed and filmed at the event',ar:'أوافق على التصوير خلال الفعالية'},
+   {k:'yesno',en:'Send me news and updates by email',ar:'أرسلوا لي الأخبار والتحديثات بالبريد'}]},
+  {k:'address',en:'Address',ar:'العنوان',d:'Country, city, district, street and postal code.',da:'الدولة والمدينة والحي والشارع والرمز البريدي.',q:[
+   {k:'choice',en:'Country',ar:'الدولة',o:'@cc'},
+   {k:'text',en:'City',ar:'المدينة'},
+   {k:'text',en:'District',ar:'الحي'},
+   {k:'text',en:'Street',ar:'الشارع'},
+   {k:'text',en:'Postal code',ar:'الرمز البريدي',val:{fmt:'digits',max:5}}]}];
+ let _qgCC={};
+ function qgCountries(ar){const k=ar?'ar':'en';if(_qgCC[k])return _qgCC[k];let dn=null;try{if(ar)dn=new Intl.DisplayNames(['ar'],{type:'region'});}catch(e){}
+  const L=BV_CC.map(r=>{let n=r[1];if(dn){try{n=dn.of(r[0])||n;}catch(e){}}return [r[0],n];});const sa=L.filter(r=>r[0]==='SA'),rest=L.filter(r=>r[0]!=='SA').sort((a,b)=>a[1].localeCompare(b[1],k));const seen=new Set();return _qgCC[k]=sa.concat(rest).map(r=>r[1]).filter(n=>!seen.has(n)&&seen.add(n));}
+ function qgMine(){let a=[];try{a=JSON.parse(localStorage.getItem('bvf_qgroups')||'[]');}catch(e){}try{const d=curDoc();if(d&&Array.isArray(d.formGroups))d.formGroups.forEach(g=>{if(!a.some(x=>x.k===g.k))a.push(g);});}catch(e){}return a.filter(g=>g&&g.k&&Array.isArray(g.q));}
+ function qgSaveMine(a){try{localStorage.setItem('bvf_qgroups',JSON.stringify(a));}catch(e){}try{const d=curDoc();if(d){d.formGroups=a;S.structural=true;try{save();}catch(_){}}}catch(e){}}
+ const qgL=(s,ar)=>ar&&s.ar?s.ar:s.en;
+ function qgOpts(s,ar){if(s.slots)return null;if(s.o==='@cc')return qgCountries(ar).slice();if(Array.isArray(s.o))return (ar&&Array.isArray(s.oa)?s.oa:s.o).slice();return null;}
+ function qgChips(s,g,ar){const c=[],x=v=>c.push(v);if(s.k==='section'){if(s.rep!=null&&g.q[s.rep])x(ar?'يتكرر لكل عضو':'Repeats for each one picked in “'+qgL(g.q[s.rep],ar)+'”');return c;}
+  if(s.req)x(ar?'إلزامي':'Required');if(s.cc)x((s.cc.mode==='fixed'?'':'')+bvFlag(s.cc.def||'SA')+' +'+bvCcOf(s.cc.def||'SA')[2]);const v=s.val||{};
+  if(v.fmt==='sa_id')x(ar?'تحقق من رقم الهوية':'ID number checked');if(v.fmt==='sa_mobile')x(ar?'جوال سعودي':'Saudi mobile');if(v.fmt==='digits')x(ar?'أرقام فقط':'Digits only');
+  if(s.k==='number'&&(v.min!=null||v.max!=null))x((v.min??'')+'–'+(v.max??''));if(s.k==='multi'&&v.min)x(ar?'يجب الاختيار':'Must tick');
+  if(s.o==='@cc')x(ar?'قائمة الدول':'Country list');else if(Array.isArray(s.o)&&s.o.length>1)x(s.o.length+(ar?' خيارات':' options'));if(s.slots)x(ar?'مواعيد بعدد مقاعد':'Time slots with places');if(s.k==='file')x(s.accept==='docs'?'PDF / Word':(ar?'ملف':'File'));return c;}
+ let _qg=null,_qg0=null;
+ function qgOpen(){const f=F();if(!f)return;const at=insertAt();S.menu=null;document.querySelectorAll('#bvfs .bvfs-menu').forEach(m=>m.remove());try{drawList();}catch(e){}
+  _qg={k:(_qg0&&_qg0.k)||QG[0].k,ar:f.lang==='ar',at,off:{},mode:'pick'};qgDraw();setTimeout(()=>document.querySelector('#bvfs .qg [data-qgk].on')?.focus(),40);}
+ function qgClose(){document.querySelector('#bvfs .qg')?.remove();_qg0=_qg;_qg=null;}
+ function qgCur(){return QG.find(g=>g.k===_qg.k)||qgMine().find(g=>g.k===_qg.k)||QG[0];}
+ function qgSel(g){const off=_qg.off[g.k]||(_qg.off[g.k]={});return new Set(g.q.map((_,i)=>i).filter(i=>!off[i]));}
+ function qgDraw(){const r=root();if(!r||!_qg)return;let el=r.querySelector('.qg');if(!el){r.insertAdjacentHTML('beforeend','<div class="qg" role="dialog" aria-modal="true" aria-label="Question groups"><div class="box"></div></div>');el=r.querySelector('.qg');}
+  const ar=_qg.ar,mine=qgMine(),item=g=>'<button type="button" data-qgk="'+escAttr(g.k)+'" class="'+(_qg.mode==='pick'&&_qg.k===g.k?'on':'')+'"><strong>'+esc(qgL(g,ar))+'</strong><span>'+g.q.filter(s=>s.k!=='section').length+(ar?' أسئلة':' questions')+'</span></button>';
+  let pv='';
+  if(_qg.mode==='save'){const f=F(),qs=f.fields.filter(x=>isQ(x)||x.kind==='section'),sv=_qg.sv||(_qg.sv={name:'',on:{}});
+   pv='<div class="qg-h"><div><h3>Save as my group</h3><p>Pick questions from this form to reuse in any form — their type, options, required and answer rules come along.</p></div></div>'
+    +'<label class="vf"><span>Group name</span><input class="inp" data-qgname value="'+escAttr(sv.name)+'" placeholder="e.g. Volunteer details" maxlength="40"></label>'
+    +(qs.length?'<div class="qg-qs">'+qs.map(x=>'<button type="button" role="checkbox" aria-checked="'+!!sv.on[x.id]+'" class="qg-q'+(sv.on[x.id]?' on':'')+(x.kind==='section'?' sec':'')+'" data-qgsv="'+escAttr(x.id)+'"><i class="ck"></i><span class="ic">'+(IC[x.kind]||'')+'</span><span class="t">'+esc(String(x.label||'').trim()||(x.kind==='section'?'Section':'Untitled question'))+'</span></button>').join('')+'</div>':'<p class="note">Add questions to this form first.</p>')
+    +'<footer><button type="button" class="btn" data-qgback>Cancel</button><button type="button" class="btn pri" data-qgsave>'+UI.plus+'Save group</button></footer>';}
+  else{const g=qgCur(),sel=qgSel(g),n=g.q.filter((s,i)=>s.k!=='section'&&sel.has(i)).length,isMine=!QG.includes(g);
+   pv='<div class="qg-h"><div><h3>'+esc(qgL(g,ar))+'</h3><p>'+esc(ar&&g.da?g.da:(g.d||''))+'</p></div>'+(isMine?'<button type="button" class="btn sm" data-qgdel>Delete group</button>':'<div class="bvfs-seg" data-qglang><button type="button" data-val="en" class="'+(ar?'':'on')+'">English</button><button type="button" data-val="ar" class="'+(ar?'on':'')+'">عربي</button></div>')+'</div>'
+    +'<div class="qg-qs"'+(ar&&!isMine?' dir="rtl"':'')+'>'+g.q.map((s,i)=>'<button type="button" role="checkbox" aria-checked="'+sel.has(i)+'" class="qg-q'+(sel.has(i)?' on':'')+(s.k==='section'?' sec':'')+(g.q.slice(0,i).some(z=>z.k==='section')&&s.k!=='section'?' in':'')+'" data-qgi="'+i+'"><i class="ck"></i><span class="ic">'+(IC[s.k]||'')+'</span><span class="t">'+esc(String(qgL(s,ar)).replace(/\{n\}/g,'1'))+(s.h?'<small>'+esc(ar&&s.ha?s.ha:s.h)+'</small>':'')+'</span><span class="ch">'+qgChips(s,g,ar).map(c=>'<em>'+esc(c)+'</em>').join('')+'</span></button>').join('')+'</div>'
+    +'<footer><span class="note">Each question gets its own column in '+esc(S.sh.name)+'. You can change anything after adding.</span><button type="button" class="btn pri" data-qgadd'+(n?'':' disabled')+'>'+UI.plus+'Add '+n+' question'+(n===1?'':'s')+'</button></footer>';}
+  el.querySelector('.box').innerHTML='<header><div><h2>Question groups</h2><span>Add a ready-made set of questions in one go. Untick any you don’t need.</span></div><button type="button" class="bvfs-ib" data-qgx aria-label="Close question groups">'+UI.x+'</button></header>'
+   +'<div class="qg-b"><nav class="qg-l"><div class="lab">Ready-made</div>'+QG.map(item).join('')+'<div class="lab">My groups</div>'+(mine.length?mine.map(item).join(''):'<p class="qg-empty">None yet.</p>')+'<button type="button" class="qg-new'+(_qg.mode==='save'?' on':'')+'" data-qgnew>'+UI.plus+'Save as my group</button></nav><div class="qg-p">'+pv+'</div></div>';}
+ function qgSlots(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));const iso=d.getFullYear()+'-'+_p2(d.getMonth()+1)+'-'+_p2(d.getDate());return {from:iso,to:iso,wd:[0,1,2,3,4,5,6],start:'09:00',end:'12:00',len:60,cap:'30',left:true};}
+ function qgAdd(){const g=qgCur(),sel=qgSel(g),ar=_qg.ar,f=F(),sh=S.sh;if(!f||!sh)return;try{pushUndo();}catch(e){return;}
+  const names=new Set(sh.columns.map(c=>c.name.toLowerCase()));const uniq=n0=>{const n=String(n0).replace(/[\[\]!]/g,'').replace(/\{n\}/g,'').trim().slice(0,80)||'Question';let nm=n,k=1;while(names.has(nm.toLowerCase()))nm=n+' '+(++k);names.add(nm.toLowerCase());return nm;};
+  const made=[],idx={};
+  g.q.forEach((s,i)=>{if(!sel.has(i))return;const L=qgL(s,ar),H=ar&&s.ha?s.ha:(s.h||'');
+   if(s.k==='section'){const b={id:'b'+uid(),kind:'section',label:L,help:H};if(s.rep!=null&&idx[s.rep])b.rep={by:idx[s.rep].id,max:Math.max(2,Math.min(30,+s.max||5))};made.push(b);return;}
+   const c=takeCol(uniq(L),KTOCOL[s.k]||'text',s.k==='file'?220:s.k==='long'?220:160);c._auto=c.name;if(s.k==='file')c.files=true;
+   const opts=qgOpts(s,ar);if(opts)c.options=opts.map((v,j)=>({value:v,color:(PAL0[j%PAL0.length]||['#817eff'])[0]}));else if(s.k==='choice'||s.k==='multi')c.options=[];
+   const q={id:c.id,label:L,required:!!s.req,help:H,kind:s.k,options:opts||[]};if(s.val)q.val=JSON.parse(JSON.stringify(s.val));if(s.cc)q.cc=JSON.parse(JSON.stringify(s.cc));
+   if(s.k==='file'){q.accept=s.accept||'any';q.maxFiles=1;}if(s.slots)q.slots=typeof s.slots==='object'?JSON.parse(JSON.stringify(s.slots)):qgSlots();made.push(q);idx[i]=q;});
+  if(!made.length)return;let at=Math.max(0,Math.min(_qg.at==null?f.fields.length:_qg.at,f.fields.length));
+  if(made[0].kind!=='section'&&at>=f.fields.length){const ps=f.fields.slice(0,at).filter(x=>x.kind==='section').pop();if(ps&&ps.rep&&ps.rep.by)made.unshift({id:'b'+uid(),kind:'section',label:qgL(g,ar),help:''});}
+  if(made.some(x=>x.kind==='section')&&at<f.fields.length&&f.fields[at].kind!=='section')made.push({id:'b'+uid(),kind:'section',label:ar?'تفاصيل أخرى':'More details',help:''});
+  f.fields.splice(at,0,...made);structural();const nq=made.filter(isQ).length;qgClose();S.menu=null;S.logic=null;S.active=made[0].id;persist();drawList();focusActive();toast('Added '+nq+' question'+(nq===1?'':'s'));}
+ function qgSpecOf(x,list){const s={k:x.kind,en:String(x.label||'').trim()||(x.kind==='section'?'Section':'Question')};if(x.help)s.h=x.help;
+  if(x.kind==='section'){if(x.rep&&x.rep.by){const i=list.findIndex(y=>y.id===x.rep.by);if(i>=0){s.rep=i;s.max=repMax(x);}}return s;}
+  if(x.required)s.req=1;if(x.slots){s.slots=JSON.parse(JSON.stringify(x.slots));}else if((x.kind==='choice'||x.kind==='multi')&&Array.isArray(x.options))s.o=x.options.slice(0,500);
+  ['val','cc'].forEach(k=>{if(x[k]&&typeof x[k]==='object'&&Object.keys(x[k]).length)s[k]=JSON.parse(JSON.stringify(x[k]));});if(x.kind==='file')s.accept=x.accept||'any';return s;}
+ function qgSaveCur(){const f=F(),sv=_qg.sv||{},name=String(sv.name||'').trim();const list=f.fields.filter(x=>sv.on[x.id]&&(isQ(x)||x.kind==='section'));
+  if(!name){toast('Give the group a name');document.querySelector('#bvfs .qg [data-qgname]')?.focus();return;}if(!list.some(isQ)){toast('Tick at least one question');return;}
+  const g={k:'my_'+uid(),en:name,d:list.filter(isQ).map(x=>String(x.label||'').trim()).filter(Boolean).slice(0,5).join(', '),q:list.map(x=>qgSpecOf(x,list))};const a=qgMine().filter(o=>o.en.toLowerCase()!==name.toLowerCase());a.push(g);qgSaveMine(a);
+  _qg.mode='pick';_qg.k=g.k;_qg.sv=null;qgDraw();toast('Saved “'+name+'” to My groups');}
+ const bvQG={
+  click(e){const t=e.target;let x;if(!t.closest)return false;
+   if((x=t.closest('[data-qgopen]'))){if(x.dataset.qgopen==='end')S.insAt=F().fields.length;qgOpen();return true;}
+   if(!_qg||!t.closest('#bvfs .qg'))return false;
+   if(t.closest('[data-qgx]')||t.classList.contains('qg')){qgClose();return true;}
+   if((x=t.closest('[data-qgk]'))){_qg.k=x.dataset.qgk;_qg.mode='pick';qgDraw();return true;}
+   if((x=t.closest('[data-qglang] [data-val]'))){_qg.ar=x.dataset.val==='ar';qgDraw();return true;}
+   if((x=t.closest('[data-qgi]'))){const g=qgCur(),off=_qg.off[g.k]||(_qg.off[g.k]={}),i=+x.dataset.qgi;off[i]=!off[i];
+     if(g.q[i].k==='section'&&!off[i]&&g.q[i].rep!=null)off[g.q[i].rep]=false;if(g.q[i].k!=='section'&&off[i])g.q.forEach((z,j)=>{if(z.k==='section'&&z.rep===i)off[j]=true;});qgDraw();return true;}
+   if(t.closest('[data-qgadd]')){qgAdd();return true;}
+   if(t.closest('[data-qgnew]')){_qg.mode='save';_qg.sv={name:'',on:{}};qgDraw();setTimeout(()=>document.querySelector('#bvfs .qg [data-qgname]')?.focus(),30);return true;}
+   if(t.closest('[data-qgback]')){_qg.mode='pick';qgDraw();return true;}
+   if((x=t.closest('[data-qgsv]'))){const sv=_qg.sv,id=x.dataset.qgsv;sv.on[id]=!sv.on[id];const sec=item(id);if(sec&&sec.kind==='section'&&sv.on[id])secQs(sec).forEach(q=>sv.on[q.id]=true);qgDraw();return true;}
+   if(t.closest('[data-qgsave]')){qgSaveCur();return true;}
+   if(t.closest('[data-qgdel]')){const g=qgCur();confirmModal('Delete “'+g.en+'”?','The group is removed from My groups. Forms that already use its questions keep them.',()=>{qgSaveMine(qgMine().filter(o=>o.k!==g.k));_qg.k=QG[0].k;qgDraw();},'Delete');return true;}
+   return true;},
+  input(e){const t=e.target;if(!_qg||!t.closest||!t.closest('#bvfs .qg'))return false;if(t.dataset.qgname!=null&&_qg.sv)_qg.sv.name=t.value;return true;}};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#bvfs .qg')){e.stopImmediatePropagation();e.preventDefault();qgClose();}},true);
  /* logic panel */
  function srcChoices(x){const f=F(),i=f.fields.indexOf(x);return f.fields.slice(0,i).filter(isQ);}
  const defVal=s=>!s?'':s.kind==='yesno'?'true':s.kind==='rating'?'3':(s.kind==='choice'||s.kind==='multi')?((s.options||[])[0]||''):'';
@@ -11063,17 +11201,17 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   if(off)return '<div class="bvfs-submitrow"><input class="bvfs-btnin" data-k="submitLabel" value="'+escAttr(f.submitLabel||'Submit')+'" aria-label="Submit button text"><span class="hint">Click to rename the button</span></div><section class="bvfs-card scr thx off" id="bvfsThanks"><div class="scr-tag"><b>Thank-you screen · off</b><span>'+((f.thanks||{}).redirect?'After sending, people go to your link.':'After sending, a short “Sent” note shows and the form starts again.')+'</span><button type="button" class="lnk" data-act="thankstoggle">Show</button></div></section>'+foot;
   return '<div class="bvfs-submitrow"><input class="bvfs-btnin" data-k="submitLabel" value="'+escAttr(f.submitLabel||'Submit')+'" aria-label="Submit button text"><span class="hint">Click to rename the button</span></div><section class="bvfs-card scr thx" id="bvfsThanks"><div class="scr-tag"><b>Thank-you screen</b><span>Shown after sending</span><button type="button" class="lnk" data-act="thankstoggle">Hide</button></div><input class="bvfs-wt" data-k="confirmTitle" value="'+escAttr(f.confirmTitle||'Thank you')+'" aria-label="Thank-you title">'+richBox('k:confirmation',f,'confirmation','bvfs-desc','Your response has been recorded.','Thank-you message')+'</section>'+foot;}
  function listHTML(){const f=F();let h=welcomeCard()+headHTML();if(!f.fields.length)h+='<section class="bvfs-card bvfs-empty"><strong>Start with a question</strong><p>Each question becomes a column in “'+esc(S.sh.name)+'”, and every response a new row.</p></section>';
-  const ins=i=>'<div class="bvfs-ins"><button type="button" data-ins="'+i+'" title="Add a question here" aria-label="Add a question here">'+UI.plus+'</button></div>';h+=ins(0)+f.fields.map((x,i)=>cardHTML(x)+ins(i+1)).join('');h+='<div class="bvfs-addrow"><button class="btn pri" data-act="addmenu">'+UI.plus+'Add question</button><button class="btn" data-act="colmenu">'+UI.col+'From a column</button><button class="btn" data-act="railsec">'+IC.section+'Add section</button>'+(S.menu==='add'?typeMenu('add'):S.menu==='cols'?colsMenu():'')+'</div>'+thanksCard();return h;}
- function railHTML(){return '<button class="pri" data-act="railadd" data-tip="Add question" aria-label="Add question">'+UI.plus+'</button><button data-act="railcols" data-tip="Add from a column" aria-label="Add from a column">'+UI.col+'</button><button data-act="railsec" data-tip="Add title & description" aria-label="Add title and description">'+IC.section+'</button><button data-act="railimg" data-tip="Add image" aria-label="Add image">'+IC.image+'</button>'+(S.menu==='rail'?typeMenu('add',null,'rail'):S.menu==='railcols'?colsMenu('rail'):'');}
+  const ins=i=>'<div class="bvfs-ins"><button type="button" data-ins="'+i+'" title="Add a question here" aria-label="Add a question here">'+UI.plus+'</button></div>';h+=ins(0)+f.fields.map((x,i)=>cardHTML(x)+ins(i+1)).join('');h+='<div class="bvfs-addrow"><button class="btn pri" data-act="addmenu">'+UI.plus+'Add question</button><button class="btn" data-act="colmenu">'+UI.col+'From a column</button><button class="btn" data-act="railsec">'+IC.section+'Add section</button><button class="btn" data-qgopen="end">'+QGIC+'Question groups</button>'+(S.menu==='add'?typeMenu('add'):S.menu==='cols'?colsMenu():'')+'</div>'+thanksCard();return h;}
+ function railHTML(){return '<button class="pri" data-act="railadd" data-tip="Add question" aria-label="Add question">'+UI.plus+'</button><button data-act="railcols" data-tip="Add from a column" aria-label="Add from a column">'+UI.col+'</button><button data-act="railsec" data-tip="Add title & description" aria-label="Add title and description">'+IC.section+'</button><button data-qgopen data-tip="Add a group of questions" aria-label="Add a group of questions">'+QGIC+'</button><button data-act="railimg" data-tip="Add image" aria-label="Add image">'+IC.image+'</button>'+(S.menu==='rail'?typeMenu('add',null,'rail'):S.menu==='railcols'?colsMenu('rail'):'');}
  function outlineInner(){const f=F(),w=f.welcome||{};let n=0;let h=(qzOn()?'<div class="h">Quiz<span class="qzt">'+qzTotal()+' pts</span></div>':'<div class="h">Form</div>')+'<div class="ol scr'+(w.on?'':' off')+'" data-ol="welcome" role="button" tabindex="0"><i>'+UI.eye+'</i><span class="t">Welcome screen</span><span class="olsw'+(w.on?' on':'')+'" data-act="welcometoggle" role="switch" aria-checked="'+!!w.on+'" title="'+(w.on?'Hide':'Show')+' the welcome screen"></span></div>';
   f.fields.forEach(x=>{const q=isQ(x);const lab=x.kind==='section'?(x.label||'Untitled section'):x.kind==='image'?(x.caption||'Image'):(x.label||'Untitled question');h+='<div class="ol'+(S.active===x.id?' on':'')+(q?'':' blk')+'" data-ol="'+escAttr(x.id)+'" draggable="true" role="button" tabindex="0" title="Drag to reorder"><i>'+(q?(++n):(x.kind==='section'?IC.section:IC.image))+'</i><span class="t">'+esc(lab)+'</span>'+(qzOn()&&gradable(x)&&hasKey(x)?'<em class="olpts">'+(+x.points||1)+'</em>':'')+(x.required?'<b>*</b>':'')+'</div>';});
   const toff=!!(f.thanks&&f.thanks.off);return h+'<div class="ol scr'+(toff?' off':'')+'" data-ol="thanks" role="button" tabindex="0"><i>✓</i><span class="t">Thank-you screen</span><span class="olsw'+(toff?'':' on')+'" data-act="thankstoggle" role="switch" aria-checked="'+!toff+'" title="'+(toff?'Show':'Hide')+' the thank-you screen"></span></div><button type="button" class="ol-add" data-act="oladd">'+UI.plus+'Add question</button>';}
  function outlineHTML(){return '<aside class="bvfs-outline" id="bvfsOutline" aria-label="Form outline">'+outlineInner()+'</aside>';}
  function drawOutline(){const o=document.getElementById('bvfsOutline');if(o)o.innerHTML=outlineInner();}
  function accHexOf(st){return st.accent==='custom'&&/^#[0-9a-f]{6}$/i.test(st.accentHex||'')?st.accentHex:({lavender:'#817eff',midnight:'#4a38b5',peach:'#f08a7e',mint:'#2f9e8f',rose:'#c4567f'})[st.accent]||'#817eff';}
- function canvasDark(st){return st.mode==='dark'||(st.mode==='auto'&&document.documentElement.classList.contains('dark'));}
+ function canvasDark(st){if(st&&st.theme==='night')return true;return st.mode==='dark'||(st.mode==='auto'&&document.documentElement.classList.contains('dark'));}
  function canvasCls(){const st=F().style;return 'bvfs-canvas'+' sp-'+(st.spacing||'normal')+' ns-'+(st.numStyle||(st.numbers===false?'none':'plain'))+' rm-'+(st.reqMark||'star')+' cs-'+(st.choiceStyle||'auto')+' is-'+(st.inputStyle||'auto')+' bs-'+(st.btnShape||'auto')+' bf-'+(st.btnFill||'solid')+' bi-'+(st.btnIcon||'arrow')+' wd-'+(st.width||'normal')+' shd-'+(st.shadow||'soft')+' pt-'+(st.pattern||'none')+(st.glass?' glass':'')+(/^#[0-9a-f]{6}$/i.test(st.titleColor||'')?' tc':'')+(/^#[0-9a-f]{6}$/i.test(st.selColor||'')?' selc':'')+(st.bodyFont&&st.bodyFont!=='sans'?' bfn':'')+' tx-'+(st.textSize||'m')+' th-'+(st.theme||'brand')+' md-'+(canvasDark(st)?'dark':'light')+' rd-'+(st.radius||'round')+' ft-'+(st.font||'classic')+' al-'+(st.align||'left')+' ly-'+(st.layout||'classic')+(st.numbers===false?' nonum':'')+(st.logoFrame==='frame'?' lf':'');}
- function canvasVars(){const st=F().style,a=accHexOf(st),dk=canvasDark(st),h=a.replace('#',''),rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(','),bt=st.bgType||'theme';const page=dk?'#120e30':({classic:'color-mix(in srgb,'+a+' 12%,#fff)',paper:'#f6f2ea',outline:'#ffffff',soft:'linear-gradient(160deg,#fdf1ef,#f1effe)'})[st.theme]||'#f4f1fb';
+ function canvasVars(){const st=F().style,a=accHexOf(st),dk=canvasDark(st),h=a.replace('#',''),rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(','),bt=st.bgType||'theme';const page=st.theme==='night'?'radial-gradient(900px 600px at 100% -10%,rgba('+rgb+',.38),transparent 60%),#120d2b':dk?'#120e30':({classic:'color-mix(in srgb,'+a+' 12%,#fff)',paper:'#f6f2ea',outline:'#ffffff',soft:'linear-gradient(160deg,#fdf1ef,#f1effe)',glass:'radial-gradient(800px 600px at 0% 0%,color-mix(in srgb,'+a+' 70%,#fff),transparent 60%),radial-gradient(700px 600px at 100% 30%,#ffb3ab,transparent 60%),#efeaff',bold:'#fffaf0',editorial:'#fbf9f6',mono:'#f2f2f2',sunrise:'linear-gradient(180deg,#ffe9e2 0,#f6f1ff 420px)'})[st.theme]||'#f4f1fb';
   let bg=bt==='color'&&st.bgColor?st.bgColor:bt==='image'&&st.bgImage?'linear-gradient(rgba(0,0,0,'+(st.bgDim??0.4)+'),rgba(0,0,0,'+(st.bgDim??0.4)+')),url(&quot;'+escAttr(st.bgImage)+'&quot;) center/cover':bt==='gradient'?'radial-gradient(900px 420px at 0 0,rgba('+rgb+',.22),transparent 60%),radial-gradient(800px 400px at 100% 0,rgba(255,179,171,.24),transparent 60%),'+(dk?'#120e30':'#f7f4fc'):page;
   if((st.theme==='band')&&bt==='theme')bg='linear-gradient(180deg,'+a+' 0,'+a+' 210px,'+(dk?'#120e30':'#f4f1fb')+' 210px)';
   const th=st.theme&&st.theme!=='brand'?st.theme:'';let hf,hw;if(st.font==='rounded'){hf="'Nunito','Plus Jakarta Sans',sans-serif";hw=800;}else if(st.font==='arabic'){hf="'IBM Plex Sans Arabic','Plus Jakarta Sans',sans-serif";hw=700;}else if(st.font==='modern'){hf="'Plus Jakarta Sans',sans-serif";hw=700;}else if(st.font==='classic'&&th){hf="'Marcellus',Georgia,serif";hw=400;}else{const D={'':["'Marcellus',Georgia,serif",400],classic:["'Plus Jakarta Sans',sans-serif",500],band:["'Plus Jakarta Sans',sans-serif",500],paper:["'Marcellus',Georgia,serif",400],outline:["'Plus Jakarta Sans',sans-serif",700],soft:["'Plus Jakarta Sans',sans-serif",800]}[th]||["'Marcellus',Georgia,serif",400];hf=D[0];hw=D[1];}
@@ -11487,7 +11625,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   let h='<div class="cd-elhead"><span class="ic">'+CD_IC[e.type]+'</span><b>'+CD_T[e.type]+'</b><span class="cd-eacts"><button type="button" class="bvfs-ib sm" data-ecd="back" title="Send backward" aria-label="Send backward"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button type="button" class="bvfs-ib sm" data-ecd="fwd" title="Bring forward" aria-label="Bring forward"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="bvfs-ib sm" data-ecd="dup" title="Duplicate" aria-label="Duplicate">'+UI.dup+'</button><button type="button" class="bvfs-ib sm" data-ecd="del" title="Delete" aria-label="Delete">'+UI.trash+'</button></span></div>';
   h+='<div class="cd-4">'+num('x','Left','%')+num('y','Top','%')+num('w','Width','%')+num('rot','Turn','°')+'</div><div class="cd-al"><button type="button" class="btn sm" data-ecd="cx">Centre across</button><button type="button" class="btn sm" data-ecd="cy">Centre down</button></div>';
   if(e.type==='text'){
-   h+=inp('text','Text','',true)+'<div class="cd-ins"><span>Insert</span>'+[['name','Name'],['course','Course'],['score','Score'],['date','Date'],['hijri','Hijri date'],['expiry','Valid until'],['id','Certificate no.']].map(([k,l])=>'<button type="button" data-ecd="ins" data-k="'+k+'">'+l+'</button>').join('')+'</div><p class="cd-tip">Wrap words in **double stars** for bold, *stars* for italic, __underscores__ for underline.</p>'
+   h+=inp('text','Text','',true)+'<div class="cd-ins"><span>Insert</span>'+(_cdKind==='ticket'?tkInsKeys():[['name','Name'],['course','Course'],['score','Score'],['date','Date'],['hijri','Hijri date'],['expiry','Valid until'],['id','Certificate no.']]).map(([k,l])=>'<button type="button" data-ecd="ins" data-k="'+k+'">'+l+'</button>').join('')+'</div><p class="cd-tip">Wrap words in **double stars** for bold, *stars* for italic, __underscores__ for underline.</p>'
     +line('Font','',es('font',[['serif','Serif'],['elegant','Elegant'],['sans','Sans'],['rounded','Round'],['arabic','Arabic'],['script','Script']]))
     +'<div class="line"><div><strong>Size and style</strong></div><div class="cd-fmt"><span class="cd-step"><button type="button" data-ecd="sz-" aria-label="Smaller">−</button><input class="inp" inputmode="decimal" data-ein="size" value="'+(+e.size||14)+'" aria-label="Size in points"><button type="button" data-ecd="sz+" aria-label="Larger">+</button><em>pt</em></span>'+tg('bold','<b>B</b>','Bold')+tg('italic','<i>I</i>','Italic')+tg('underline','<u>U</u>','Underline')+tg('upper','AA','Capitals')+'</div></div>'
     +line('Alignment','',es('align',[['left','Start'],['center','Centre'],['right','End'],['justify','Justify']]))+(e.h?line('Vertical alignment','Where the text sits in a taller box.',es('valign',[['top','Top'],['middle','Middle'],['bottom','Bottom']]))+'<div class="cd-al" style="grid-template-columns:1fr"><button type="button" class="btn sm" data-ecd="hauto">Fit height to the text</button></div>':'')
@@ -11777,7 +11915,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
  /* ---------- events ---------- */
  const H={};
  H.focusin=e=>{if(S.tab==='settings'){const sc=e.target.closest&&e.target.closest('[data-screen]');const want=sc?sc.dataset.screen:null;if(want!==S.pvScreen){S.pvScreen=want;schedulePreview();}}const q=e.target.closest&&e.target.closest('#bvfsCol .bvfs-card.q');if(q&&q.dataset.q!==S.active&&/INPUT|TEXTAREA/.test(e.target.tagName))setActive(q.dataset.q,false);};
- H.click=e=>{const t=e.target;let x;if(bvY.click(e)||bvX.click(e))return;if(t.closest&&(x=t.closest('[data-cpk]'))){bvCpFor(x);return;}if(t.closest&&t.closest('#bvfsCertD')){certEvt(e,'click');return;}
+ H.click=e=>{const t=e.target;let x;if(bvQG.click(e)||bvY.click(e)||bvX.click(e))return;if(t.closest&&(x=t.closest('[data-cpk]'))){bvCpFor(x);return;}if(t.closest&&t.closest('#bvfsCertD')){certEvt(e,'click');return;}
   if((x=t.closest('[data-secc]'))){const q=item(x.closest('[data-q]').dataset.q);if(q){q.color=x.dataset.secc;if(!q.color)delete q.tone;persist();drawCard(q.id);}return;}
   if((x=t.closest('[data-seccp]'))){const q=item(x.closest('[data-q]').dataset.q);if(!q)return;bvCp(x,q.color||'#817eff',c=>{q.color=c;const card=document.querySelector('#bvfsCol [data-q="'+CSS.escape(q.id)+'"]');if(card){const a=secAttr(q);card.className=card.className.replace(/\s?scol|\s?sct-(dk|lt)/g,'')+a.cls;card.style.setProperty('--sc',c);}x.style.background=c;persist();});return;}
   if((x=t.closest('[data-sectone] [data-val]'))){const q=item(x.closest('[data-q]').dataset.q);if(q){q.tone=x.dataset.val;persist();drawCard(q.id);}return;}
@@ -11892,7 +12030,7 @@ html.dark .bvfs-qz .ks button.on{color:#7fd1c4}
   }
   const card=t.closest('#bvfsCol .bvfs-card.q');if(card&&card.dataset.q!==S.active&&!t.closest('a')){setActive(card.dataset.q,!t.closest('button'));return;}
   if(S.menu&&!t.closest('.bvfs-menu')){const m=S.menu;S.menu=null;if(m==='type')drawCard(S.active);else drawAdd();}};
- H.input=e=>{const t=e.target,f=F();if(bvY.input(e)||bvX.input(e))return;if(t.closest&&t.closest('#bvfsCertD')){certEvt(e,'input');return;}if(t.dataset&&t.dataset.rich){richSave(t);return;}
+ H.input=e=>{const t=e.target,f=F();if(bvQG.input(e)||bvY.input(e)||bvX.input(e))return;if(t.closest&&t.closest('#bvfsCertD')){certEvt(e,'input');return;}if(t.dataset&&t.dataset.rich){richSave(t);return;}
   if(t.dataset.p){const p=t.dataset.p;if(p==='closeDate'||p==='closeTime'){const box=t.closest('.bvfs-card');const d=box.querySelector('[data-p=closeDate]').value.trim(),tm=box.querySelector('[data-p=closeTime]').value.trim()||'23:59';if(!d){f.closeAt='';persist();return;}if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&/^\d{1,2}:\d{2}$/.test(tm)){const c=new Date(d+'T'+tm.padStart(5,'0')+':00');if(!isNaN(c)){f.closeAt=c.toISOString();persist();}}return;}
    if(p==='limit'){const n=parseInt(t.value.replace(/\D/g,''),10);f.limit=n>0?n:'';persist();return;}
    if(/^quiz\.(pass|timeLimit|bank)$/.test(p)){const n=parseFloat(t.value);setPath(f,p,n>0?Math.min(p==='quiz.pass'?100:999,n):0);persist();return;}
@@ -14860,7 +14998,7 @@ function bvCertDoc(c0,d,o){if(c0&&c0.kind==='ticket'&&typeof bvTicketDoc==='func
  var foot=two?mid.slice():sigs.length?(sigs.length===1?mid.concat(sigs):[sigs[0]].concat(mid,sigs.slice(1))):mid;
  if(seal){foot.splice(Math.floor(foot.length/2),0,'<div class="fi se">'+seal+'</div>');}
  var foot2=two?sigs:[];
- var css='@page{size:'+W+'mm '+H+'mm;margin:0}*{box-sizing:border-box}html,body{margin:0}body{background:'+(o.preview?'transparent':'#f1eef8')+';font-family:'+bf+';color:'+ink+';-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ var css='@page{size:'+W+'mm '+H+'mm;margin:0}*{box-sizing:border-box}html,body{margin:0}'+(o.preview?'html,body{overflow:hidden;width:100%;height:100%}':'')+'body{background:'+(o.preview?'transparent':'#f1eef8')+';font-family:'+bf+';color:'+ink+';-webkit-print-color-adjust:exact;print-color-adjust:exact}'
   +'.page{width:'+W+'mm;height:'+H+'mm;margin:0 auto;padding:'+(o.preview?'0':'8mm')+';display:grid}'
   +'.c{--acc:'+acc+';position:relative;overflow:hidden;background:'+bg+';border-radius:'+rad+';padding:'+(land?{s:'11mm 14mm',l:'24mm 32mm'}[c.pad]||'16mm 22mm':{s:'14mm 12mm',l:'30mm 26mm'}[c.pad]||'22mm 18mm')+';display:flex;flex-direction:column;align-items:center;text-align:center;'+(o.preview?'':'box-shadow:0 30px 60px -30px rgba(42,29,68,.35);')+'}'
   +'.c.al-left{align-items:flex-start;text-align:left}html[dir=rtl] .c.al-left{text-align:right}'
@@ -14977,7 +15115,7 @@ function bvTicketDoc(c0,d,o){var c=Object.assign({},BV_TK_DEF,c0||{});c.els=Arra
  else if(tpl==='minimal')body='<div class="main"><div class="hd"'+OF('thead')+'><div class="ev">'+ttl+'</div>'+sub+'</div><div class="nr">'+name+tag+'</div>'+detH+'</div><div class="side">'+qrB+'</div>'+logo;
  else if(tpl==='festival')body='<div class="fx"></div><div class="top"><div class="hd"'+OF('thead')+'><div class="ev">'+ttl+'</div>'+sub+'</div>'+logo+'</div><div class="card"><div class="info"><div class="nr">'+name+tag+'</div>'+detH+'</div>'+qrB+'</div>';
  else body='<div class="main"><div class="top"><div class="hd"'+OF('thead')+'><div class="ev">'+ttl+'</div>'+sub+'</div>'+tag+'</div>'+name+detH+logo+'</div><div class="side">'+qrB+'</div>';
- var css='@page{size:'+W+'mm '+H+'mm;margin:0}*{box-sizing:border-box}html,body{margin:0}body{background:'+(o.preview?'transparent':'#f1eef8')+';font-family:'+bf+';color:'+ink+';-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+ var css='@page{size:'+W+'mm '+H+'mm;margin:0}*{box-sizing:border-box}html,body{margin:0}'+(o.preview?'html,body{overflow:hidden;width:100%;height:100%}':'')+'body{background:'+(o.preview?'transparent':'#f1eef8')+';font-family:'+bf+';color:'+ink+';-webkit-print-color-adjust:exact;print-color-adjust:exact}'
   +'.page{width:'+W+'mm;height:'+H+'mm;margin:0 auto;display:grid;'+(o.preview?'':'margin-top:8mm;')+'}'
   +'.c{--acc:'+acc+';position:relative;overflow:hidden;background:'+bg+';border-radius:'+rad+';height:100%;'+(o.preview?'':'box-shadow:0 24px 50px -26px rgba(42,29,68,.4);')+'}'
   +'.c>*{position:relative}.c>.el{position:absolute}.el{box-sizing:border-box;overflow-wrap:anywhere}.el img{display:block;width:100%;height:auto}.el svg{display:block;width:100%;height:auto;overflow:visible}'
@@ -15013,7 +15151,9 @@ function bvTicketDoc(c0,d,o){var c=Object.assign({},BV_TK_DEF,c0||{});c.els=Arra
   +'.t-festival{background:'+grad+';padding:6mm 7mm;display:flex;flex-direction:column;gap:4mm;color:#fff}.t-festival .fx{position:absolute!important;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) .5mm,transparent .6mm);background-size:4mm 4mm;pointer-events:none}.t-festival .top{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm}.t-festival .ev{font:800 19pt/1 '+hf+';text-transform:'+(ar?'none':'uppercase')+';letter-spacing:.01em}.t-festival .card{flex:1;background:'+bg+';color:'+ink+';border-radius:calc('+rad+' * .9);display:flex;align-items:center;gap:6mm;padding:4mm 6mm;box-shadow:0 3mm 8mm -4mm rgba(0,0,0,.35)}.t-festival .info{flex:1;display:flex;flex-direction:column;gap:3mm;min-width:0}.t-festival .nr{display:flex;align-items:center;gap:3mm;flex-wrap:wrap}.t-festival .nm{font-weight:800}.t-festival .qr{width:30mm;height:30mm}.t-festival .lg{background:rgba(255,255,255,.2);padding:1.4mm 2.4mm;border-radius:2.4mm}'
   +'.pbar{position:fixed;top:12px;'+(ar?'left':'right')+':12px;z-index:5}.pbar button{font:700 13px \'Plus Jakarta Sans\',sans-serif;padding:10px 18px;border-radius:12px;border:0;background:linear-gradient(135deg,#6350e0,#817eff);color:#fff;cursor:pointer}@media print{.pbar{display:none}body{background:#fff}.page{margin-top:0}.c{box-shadow:none}}';
  var dt='',hj='';try{dt=new Date().toLocaleDateString(ar?'ar-SA-u-nu-latn-ca-gregory':'en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){}
- var els=typeof bvCertEls==='function'?bvCertEls(c,{name:d.name,id:d.code,course:'',pct:null},ar,FT,{name:L.name,title:c.title||L.title},E,dt,hj,!!o.preview):'';
+ var A=d.ans||{},BI={name:1,course:1,score:1,date:1,hijri:1,id:1,title:1,expiry:1};
+ var c2=Object.assign({},c,{els:c.els.map(function(e){if(!e||e.type!=='text')return e;return Object.assign({},e,{text:String(e.text||'').replace(/\{([^{}]{1,90})\}/g,function(m,k){var kk=k.trim().toLowerCase();if(BI[kk])return m;var v=A[kk];return v==null||v===''?(o.preview?'['+k.trim()+']':''):String(v);})});})});
+ var els=typeof bvCertEls==='function'?bvCertEls(c2,{name:d.name,id:d.code,course:'',pct:null},ar,FT,{name:L.name,title:c.title||L.title},E,dt,hj,!!o.preview):'';
  var page='<div class="page"><div class="c t-'+tpl+'">'+(c.bgImg?'<div class="bgi"></div>':'')+body+els+'</div></div>';
  return '<!doctype html><html lang="'+(ar?'ar':'en')+'" dir="'+(ar?'rtl':'ltr')+'"><head><meta charset="utf-8"><title>'+ttl+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Nunito:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><style>'+css+'<\/style><\/head><body>'
   +(o.print?'<div class="pbar"><button onclick="print()">'+L.print+'</button></div>':'')+page
@@ -15078,6 +15218,51 @@ function bvTicketDoc(c0,d,o){var c=Object.assign({},BV_TK_DEF,c0||{});c.els=Arra
 #bvfs .tk-thumb iframe{border:0;transform-origin:0 0;pointer-events:none;display:block;color-scheme:light}
 #bvfs .tk-thumb .tk-edit{position:absolute;inset:auto 8px 8px auto;padding:5px 10px;border-radius:999px;background:rgba(31,22,64,.78);color:#fff;font:700 .72rem 'Plus Jakarta Sans',sans-serif;opacity:0;transition:opacity .15s}
 #bvfs .tk-thumb:hover .tk-edit,#bvfs .tk-thumb:focus-visible .tk-edit{opacity:1}
+#bvfs .tk-ans{display:flex;flex-wrap:wrap;gap:6px}
+#bvfs .tk-ans button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 .78rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;max-width:100%}
+#bvfs .tk-ans button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bvfs .tk-ans button svg{width:13px;height:13px;flex:none}
+#bvfs .tk-ans button:hover{border-color:#817eff;color:#4a38b5}
+/* canvas: new styles */
+#bvfs .bvfs-canvas.th-glass .bvfs-card{background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 10px 40px -12px rgba(42,29,68,.28)!important}
+#bvfs .bvfs-canvas.th-glass .ap-in,#bvfs .bvfs-canvas.th-glass .ap-chip{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.95)}
+#bvfs .bvfs-canvas.th-night{--card:#1c1640;--text:#f1eefb;--muted:#a69fc4;--border:#2e2660}
+#bvfs .bvfs-canvas.th-night .bvfs-card{background:#1c1640!important;border-color:#2e2660!important;box-shadow:0 12px 40px -18px rgba(0,0,0,.6)!important}
+#bvfs .bvfs-canvas.th-night .ap-in,#bvfs .bvfs-canvas.th-night .ap-chip{background:#140f33;border-color:#2e2660;color:#f1eefb}
+#bvfs .bvfs-canvas.th-bold .bvfs-card{border:2px solid #1f1640!important;box-shadow:6px 6px 0 #1f1640!important;border-radius:10px!important}
+#bvfs .bvfs-canvas.th-bold .bvfs-card.active{box-shadow:6px 6px 0 var(--fa)!important}
+#bvfs .bvfs-canvas.th-bold .ap-in{border:2px solid #1f1640;border-radius:8px;background:#fff}
+#bvfs .bvfs-canvas.th-bold .ap-chip{border:2px solid #1f1640;box-shadow:3px 3px 0 #1f1640;border-radius:8px}
+#bvfs .bvfs-canvas.th-bold .bvfs-btnin{border:2px solid #1f1640;box-shadow:4px 4px 0 #1f1640;border-radius:10px}
+#bvfs .bvfs-canvas.th-bold .bvfs-card.head .hin h2,#bvfs .bvfs-canvas.th-bold .bvfs-card.head input{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important}
+#bvfs .bvfs-canvas.th-editorial .bvfs-card:not(.active){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#bvfs .bvfs-canvas.th-editorial .bvfs-card.q:not(.active){border-top:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important}
+#bvfs .bvfs-canvas.th-editorial .bvfs-num:not(.blk){font:400 1.6rem/1 'Marcellus',Georgia,serif!important;color:var(--fa)!important;background:none!important;min-width:32px!important}
+#bvfs .bvfs-canvas.th-editorial .bvfs-sum .t{font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:1.12rem}
+#bvfs .bvfs-canvas.th-editorial .ap-in{border:0;border-bottom:1.5px solid color-mix(in srgb,var(--text) 25%,transparent);border-radius:0;background:transparent}
+#bvfs .bvfs-canvas.th-editorial .bvfs-card.head.nocov::before{display:none}
+#bvfs .bvfs-canvas.th-mono .bvfs-card{border:1px solid #111!important;box-shadow:none!important;border-radius:2px!important}
+#bvfs .bvfs-canvas.th-mono .bvfs-sum .t{text-transform:uppercase;letter-spacing:.06em;font-size:.88rem}
+#bvfs .bvfs-canvas.th-mono .ap-in,#bvfs .bvfs-canvas.th-mono .ap-chip{border:1px solid #111;border-radius:2px}
+#bvfs .bvfs-canvas.th-mono .bvfs-btnin{background:#111;color:#fff;border-radius:2px;box-shadow:none}
+#bvfs .bvfs-canvas.th-mono .bvfs-card.head.nocov::before{background:#111}
+#bvfs .bvfs-canvas.th-sunrise .bvfs-card{border:0!important;box-shadow:0 8px 24px -12px rgba(240,138,126,.45)!important}
+#bvfs .bvfs-canvas.th-sunrise .bvfs-card.q:not(.sec){border-inline-start:4px solid color-mix(in srgb,var(--fa) 70%,#ffb3ab)!important}
+#bvfs .bvfs-canvas.th-sunrise .bvfs-card.head{background:linear-gradient(120deg,#ffb3ab,color-mix(in srgb,var(--fa) 75%,#fff))!important}
+#bvfs .bvfs-canvas.th-sunrise .bvfs-card.head.nocov::before{display:none}
+/* canvas: layouts */
+#bvfs .bvfs-canvas.ly-compact #bvfsCol{gap:0!important}
+#bvfs .bvfs-canvas.ly-compact #bvfsCol>.bvfs-card.q:not(.active){border-radius:0!important;box-shadow:none!important;border-top:1px solid var(--border)!important}
+#bvfs .bvfs-canvas.ly-compact #bvfsCol>.bvfs-card.head{border-radius:18px 18px 0 0!important;margin-bottom:0}
+@media (min-width:1100px){
+#bvfs .bvfs-canvas.ly-twocol #bvfsCol{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
+#bvfs .bvfs-canvas.ly-twocol #bvfsCol>*{grid-column:1/-1}
+#bvfs .bvfs-canvas.ly-twocol #bvfsCol>.bvfs-card.q:not(.sec):not(.active):not(:has(.ap-in.long)):not(:has(.ap-file)):not(:has(.ap-chips)){grid-column:auto}
+}
+#bvfs .bvfs-canvas.ly-focus .bvfs-card.q:not(.active) .bvfs-sum{justify-content:center;text-align:center}
+#bvfs .bvfs-canvas.ly-focus .bvfs-card.q:not(.active){text-align:center}
+#bvfs .bvfs-canvas.ly-focus .ap-chips{justify-content:center}
+#bvfs .bvfs-canvas.ly-focus .ap-in{margin-inline:auto}
+#bvfs .bvfs-canvas.ly-focus .bvfs-card.head .hin{text-align:center}
 #bvfs .tk-lays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #bvfs .tk-lays button{display:grid;gap:6px;padding:8px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:pointer;text-align:center;font:600 .74rem 'Plus Jakarta Sans',sans-serif;color:var(--text)}
 #bvfs .tk-lays button.on{border-color:#817eff;box-shadow:0 0 0 3px rgba(129,126,255,.2)}
@@ -15137,6 +15322,49 @@ function bvTicketDoc(c0,d,o){var c=Object.assign({},BV_TK_DEF,c0||{});c.els=Arra
 .bvfs-ck .ck-log li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;font-size:.82rem;padding:6px 2px;border-bottom:1px solid var(--border)}
 .bvfs-ck .ck-log li b{font-weight:700}.bvfs-ck .ck-log li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bvfs-ck .ck-log li time{color:var(--muted);font-size:.75rem}
 .bvfs-ck .ck-log li.ok b{color:#14674a}.bvfs-ck .ck-log li.again b{color:#8a5a00}.bvfs-ck .ck-log li.no b{color:#b42318}
+</style>
+<style id="bvqg">
+.qg{position:fixed;inset:0;z-index:120;background:rgba(18,12,38,.5);display:flex;align-items:center;justify-content:center;padding:24px}
+.qg .box{width:min(980px,100%);height:min(680px,100%);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--text);border-radius:22px;padding:20px 22px;box-shadow:0 30px 70px rgba(13,9,38,.4)}
+.qg header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.qg h2{margin:0;font:400 1.6rem 'Marcellus',serif}
+.qg header span{font-size:.85rem;color:var(--muted)}
+.qg-b{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr;gap:16px}
+.qg-l{overflow:auto;display:flex;flex-direction:column;gap:2px;padding-inline-end:6px;border-inline-end:1px solid var(--border)}
+.qg-l .lab{font:700 .66rem 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 8px 4px}
+.qg-l .lab:first-child{margin-top:0}
+.qg-l button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:transparent;color:var(--text);text-align:start;padding:8px 10px;border-radius:10px;cursor:pointer;font:600 .86rem 'Plus Jakarta Sans',sans-serif}
+.qg-l button span{font-weight:500;font-size:.74rem;color:var(--muted)}
+.qg-l button:hover{background:rgba(129,126,255,.1)}
+.qg-l button.on{background:rgba(129,126,255,.18);color:var(--lavender-dk,#4a38b5)}
+.qg-l .qg-new{flex-direction:row;align-items:center;gap:8px;margin-top:8px;border:1px dashed var(--border);color:var(--lavender,#817eff)}
+.qg-l .qg-new svg{width:15px;height:15px}
+.qg-empty{margin:2px 10px;font-size:.78rem;color:var(--muted)}
+.qg-p{min-height:0;display:flex;flex-direction:column;gap:10px}
+.qg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.qg-h h3{margin:0;font:400 1.25rem 'Marcellus',serif}
+.qg-h p{margin:2px 0 0;font-size:.84rem;color:var(--muted)}
+.qg-qs{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.qg-q{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 10px;flex:none;width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card,#fff);color:var(--text);text-align:start;cursor:pointer;font:600 .88rem 'Plus Jakarta Sans',sans-serif}
+.qg-q .ch{grid-column:3;display:flex;flex-wrap:wrap;gap:4px}
+.qg-q .ch:empty{display:none}
+.qg-q .ch em{font-style:normal;font-weight:600;font-size:.7rem;padding:2px 8px;border-radius:999px;background:rgba(129,126,255,.12);color:var(--lavender-dk,#4a38b5)}
+.qg-q .t small{display:block;font-weight:500;font-size:.74rem;color:var(--muted)}
+.qg-q .ic svg{width:17px;height:17px;color:var(--lavender,#817eff);display:block}
+.qg-q .ck{width:18px;height:18px;border-radius:6px;border:1.6px solid var(--border-strong,#c9c2ff);display:grid;place-items:center;transition:.15s}
+.qg-q.on .ck{background:var(--lavender,#817eff);border-color:var(--lavender,#817eff)}
+.qg-q.on .ck::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.qg-q:not(.on){opacity:.55}
+.qg-q:not(.on) .ch{display:none}
+.qg-q.sec{background:rgba(255,179,171,.16);border-color:rgba(255,179,171,.7)}
+.qg-q.in{margin-inline-start:22px;width:calc(100% - 22px)}
+.qg-q:hover{border-color:var(--lavender,#817eff)}
+.qg-p footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:10px;border-top:1px solid var(--border)}
+.qg-p footer .note{margin:0 auto 0 0;font-size:.78rem;color:var(--muted)}
+.qg-p .vf{display:grid;gap:4px}.qg-p .vf span{font-size:.78rem;font-weight:600;color:var(--muted)}
+html.dark .qg-l button.on{color:#c9c2ff}
+html.dark .qg-q .ch em{color:#c9c2ff}
+@media (max-width:760px){.qg{padding:10px}.qg .box{height:100%;padding:16px}.qg-b{grid-template-columns:1fr;grid-template-rows:auto 1fr}.qg-l{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border:0;padding-bottom:6px}.qg-l .lab,.qg-empty{display:none}.qg-l button{flex:none}}
 </style>
 
 <script id="grids-route-js">
