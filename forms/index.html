@@ -824,9 +824,12 @@ html:has(body.H-banner){overflow-x:clip}
 .ccpop .ccq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:500 .9rem 'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);margin-bottom:6px}
 .ccpop .ccq:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--sel)}
 .ccpop .ccl{max-height:280px;overflow:auto;display:grid}
-.ccpop .ccl button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:start;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:500 .9rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.ccpop .ccl button{display:grid;grid-template-columns:28px minmax(0,1fr) 48px;gap:10px;align-items:center;text-align:start;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:500 .9rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .ccpop .ccl button:hover,.ccpop .ccl button:focus,.ccpop .ccl button[aria-selected=true]{background:var(--sel);outline:0}
 .ccpop .ccl .dc{color:var(--muted);font-weight:600}
+.ccpop .ccl .fl{display:flex;align-items:center;justify-content:center;width:28px;font-size:1.05rem;line-height:1;color:var(--muted);font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.ccpop .ccl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccpop .ccl .dc{text-align:end;font-variant-numeric:tabular-nums}
 .ccpop .ccl p{margin:8px;color:var(--muted);font-size:.86rem}
 .slotdays{display:grid;gap:14px}
 .slotday b{display:block;font:700 .82rem 'Plus Jakarta Sans',sans-serif;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
