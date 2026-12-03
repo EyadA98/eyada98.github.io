@@ -10735,7 +10735,7 @@ function openGridAlert(route){ go("grids"); if(route) setTimeout(function(){ try
 var _gridsPendingOpen=null;
 function openGridReport(gid,tid){ go("grids"); var m={type:"grids:open",grid:gid,tab:tid}; if(_gridsFrame&&_gridsAcctSent!==null) setTimeout(function(){ gridsPost(m); },60); else _gridsPendingOpen=m; }
 
-var GRIDS_VER="2026-12-02-studio-64";   /* bump when Grids changes so browsers don't keep an old copy of the frame */
+var GRIDS_VER="2026-12-02-studio-66";   /* bump when Grids changes so browsers don't keep an old copy of the frame */
 function gridsSrc(){ return (/\/grids\/[^\/]*$/i.test(location.pathname) ? "index.html" : "grids/index.html")+"?embed=1&v="+GRIDS_VER; }   /* the folder is "grids" (lowercase) — web hosts are case-sensitive */
 function gridsDB(){ return data.grids||{v:1,folders:{},sheets:{},deleted:{}}; }
 function _gridsOrigin(){ return (location.protocol!=="file:"&&location.origin&&location.origin!=="null")?location.origin:"*"; }   /* only our own site; "*" only when opened from disk */
@@ -10750,7 +10750,7 @@ async function _gridsForms(m){var reply=function(o){gridsPost(Object.assign({typ
     if(f.key){var kr=await supa.from("form_keys").upsert({form_id:r.data.id,owner:user.id,key:f.key,updated_at:new Date().toISOString()},{onConflict:"form_id"});if(kr.error){var ke=new Error("quiz_sql");ke.code="quiz_sql";throw ke;}}
     else if(f.key===null){try{await supa.from("form_keys").delete().eq("form_id",r.data.id);}catch(_){}}
     reply({ok:true,id:r.data.id,is_open:r.data.is_open});}
-  else if(m.type==="grids:form:pull"){var q=await supa.from("form_responses").select("id,answers,created_at").eq("form_id",m.formId).is("imported_at",null).order("created_at",{ascending:true}).limit(500);if(q.error)throw q.error;reply({ok:true,rows:q.data||[]});}
+  else if(m.type==="grids:form:pull"){var q=await supa.from("form_responses").select("*").eq("form_id",m.formId).is("imported_at",null).order("created_at",{ascending:true}).limit(500);if(q.error)throw q.error;reply({ok:true,rows:q.data||[]});}
   else if(m.type==="grids:form:ack"){var ids=(m.ids||[]).slice(0,500);if(ids.length){var u=await supa.from("form_responses").update({imported_at:new Date().toISOString()}).in("id",ids);if(u.error)throw u.error;}reply({ok:true});}
   else if(m.type==="grids:form:asset"){var fl=m.file;if(!fl||!fl.size)throw new Error("No image was received");if(fl.size>8*1024*1024)throw new Error("Images must be under 8 MB");var nm=String(m.name||"image").replace(/[^\w.-]+/g,"-").slice(-60)||"image";var pth="a/"+user.id+"/"+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+"/"+nm;
    var up=await supa.storage.from("form-files").upload(pth,fl,{contentType:fl.type||"image/webp",cacheControl:"31536000",upsert:false});if(up.error)throw up.error;reply({ok:true,url:supa.storage.from("form-files").getPublicUrl(pth).data.publicUrl});}
