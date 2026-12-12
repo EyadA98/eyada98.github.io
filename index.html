@@ -10966,10 +10966,10 @@ function gcLenLabel(m){return m<60?m+" min":(m%60?(m/60).toFixed(1).replace(/\.0
 function gcRowHTML(t){t=t||{};var on=t.gcal!==false,d=+t.dur||30,conn=!!(data.settings&&data.settings.calConnected);
  return '<div class="tdp-row tdp-gcrow" id="tdGcRow"><span class="tdp-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3M9 15l2 2 4-4"/></svg>Calendar</span><div class="tdp-in tdp-gcin">'
   +'<button type="button" class="tdp-gcsw'+(on?' on':'')+'" id="tdGcBtn" role="switch" aria-checked="'+on+'" onclick="gcToggleRow()"><i></i><span>Google Calendar</span></button>'
-  +'<div class="tdp-gclen" id="tdGcLen"'+(on?'':' hidden')+'>'+GC_LENS.map(function(m){return '<button type="button" data-m="'+m+'" class="'+(m===d?'on':'')+'" onclick="gcPickLen('+m+')">'+gcLenLabel(m)+'</button>';}).join("")+'</div>'
-  +'<span class="tdp-gcnote" id="tdGcNote">'+(conn?'Needs a date and time':'<a href="javascript:void 0" onclick="openSettings()">Connect Google</a> to send it')+'</span>'
-  +'<input type="hidden" id="tdGcal" value="'+(on?'on':'off')+'"><input type="hidden" id="tdDur" value="'+d+'"></div></div>';}
-function gcToggleRow(){var b=document.getElementById("tdGcBtn"),h=document.getElementById("tdGcal"),l=document.getElementById("tdGcLen");if(!b||!h)return;var on=h.value!=="on";h.value=on?"on":"off";b.classList.toggle("on",on);b.setAttribute("aria-checked",on);if(l)l.hidden=!on;gcNoteSync();}
+  +'<span class="tdp-gcnote" id="tdGcNote">'+(conn?'Add a time to send it':'<a href="javascript:void 0" onclick="openSettings()">Connect Google</a> to send it')+'</span>'
+  +'<input type="hidden" id="tdGcal" value="'+(on?'on':'off')+'"><input type="hidden" id="tdDur" value="'+d+'"></div></div>'
+  +'<div class="tdp-row" id="tdGcLenRow"'+(on?'':' hidden')+'><span class="tdp-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>Duration</span><div class="tdp-in"><div class="tdp-gclen" id="tdGcLen">'+GC_LENS.map(function(m){return '<button type="button" data-m="'+m+'" class="'+(m===d?'on':'')+'" onclick="gcPickLen('+m+')">'+gcLenLabel(m)+'</button>';}).join("")+'</div></div></div>';}
+function gcToggleRow(){var b=document.getElementById("tdGcBtn"),h=document.getElementById("tdGcal"),l=document.getElementById("tdGcLenRow");if(!b||!h)return;var on=h.value!=="on";h.value=on?"on":"off";b.classList.toggle("on",on);b.setAttribute("aria-checked",on);if(l)l.hidden=!on;gcNoteSync();}
 function gcPickLen(m){var h=document.getElementById("tdDur");if(h)h.value=m;document.querySelectorAll("#tdGcLen [data-m]").forEach(function(x){x.classList.toggle("on",+x.dataset.m===m);});}
 function gcFormVal(){var h=document.getElementById("tdGcal");return h&&h.value==="off"?false:undefined;}
 function gcFormDur(){var h=document.getElementById("tdDur");var v=h?+h.value:0;return v&&v!==30?v:undefined;}
@@ -11018,12 +11018,14 @@ async function gcSync(){
  setTimeout(function(){gcSchedule(0);},6000);})();
 </script>
 <style id="hub-gcal">
-.tdp-gcin{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.tdp-gcsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--text);font:inherit;font-size:.86rem;font-weight:600;padding:5px 4px;border-radius:8px;cursor:pointer}
+.tdp-gcin{display:flex;align-items:center;gap:10px;min-width:0}
+.tdp-gcin .tdp-gcnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdGcLenRow[hidden]{display:none}
+.tdp-gcsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--text);font:inherit;font-size:.86rem;font-weight:600;padding:5px 4px 5px 0;border-radius:8px;cursor:pointer}
 .tdp-gcsw i{width:30px;height:18px;border-radius:999px;background:var(--border);position:relative;transition:background .18s;flex:none}
 .tdp-gcsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,14,40,.25);transition:transform .18s}
 .tdp-gcsw.on i{background:var(--lavender)}.tdp-gcsw.on i::after{transform:translateX(12px)}
-.tdp-gclen{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(129,126,255,.08)}
+.tdp-gclen{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:9px;background:rgba(129,126,255,.08)}
 .tdp-gclen[hidden]{display:none}
 .tdp-gclen button{border:0;background:none;color:var(--muted);font:inherit;font-size:.74rem;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer}
 .tdp-gclen button.on{background:var(--card);color:var(--violet);box-shadow:0 1px 3px rgba(38,34,92,.14)}
