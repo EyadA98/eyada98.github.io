@@ -7258,7 +7258,7 @@ function openTask(id,presetStatus){ _tdSub=null; _tdUpdOpen=false;   /* Task Upd
     +'<div class="tdp-row"><span class="tdp-lab">'+icWs+'Workspace</span><div class="tdp-in"><select class="bare" id="tdWs" onchange="tdWsChange()">'+wsAll().map(function(w){return '<option value="'+w.id+'" '+(((t.ws||wsDefault())===w.id)?"selected":"")+'>'+esc(w.name)+'</option>';}).join("")+'</select></div></div>'
     +'<div class="tdp-row"><span class="tdp-lab">'+icKb+'Status</span><div class="tdp-in"><select class="bare" id="tdStatus" onchange="tdPills()">'+statuses(t.ws||wsDefault()).map(function(c){return '<option value="'+c.id+'" '+(((t.status||"backlog")===c.id)?"selected":"")+'>'+esc(c.name)+'</option>';}).join("")+'</select></div></div>'
     +'<div class="tdp-row"><span class="tdp-lab">'+icFl+'Priority</span><div class="tdp-in"><select class="bare" id="tdPrio" onchange="tdPills()">'+sel(t.priority||"",[["","None"],["high","High"],["med","Medium"],["low","Low"]])+'</select></div></div>'
-    +'<div class="tdp-row"><span class="tdp-lab">'+ICsch+'Dates</span><div class="tdp-in"><button type="button" class="tdp-datefield" id="tdDateField" onclick="tdSchedOpen(this)"></button><input type="hidden" id="tdStart" value="'+esc(t.start||"")+'"><input type="hidden" id="tdDue" value="'+esc(t.due||"")+'"><input type="hidden" id="tdTime" value="'+esc(t.time||"")+'"></div></div>'+gcRowHTML(t)
+    +'<div class="tdp-row"><span class="tdp-lab">'+ICsch+'Dates</span><div class="tdp-in"><button type="button" class="tdp-datefield" id="tdDateField" onclick="tdSchedOpen(this)"></button><input type="hidden" id="tdStart" value="'+esc(t.start||"")+'"><input type="hidden" id="tdDue" value="'+esc(t.due||"")+'"><input type="hidden" id="tdTime" value="'+esc(t.time||"")+'"><input type="hidden" id="tdTimeEnd" value="'+esc(gcEndOf(t))+'"></div></div>'+gcRowHTML(t)
     +'<div class="tdp-row tdp-row-top"><span class="tdp-lab">'+ICdet+'Tags</span><div class="tdp-in tdp-chips" id="tdTagsWrap"></div><input type="hidden" id="tdTags" value="'+esc((t.tags||[]).join(", "))+'"></div>'
     +'</div>'
     +'<div class="tdp-sec"><div class="tdp-sechd">'+ICs+'Description</div>'+rteField("tdDesc",descToHTML(t.desc),"Add a description…")+'</div>'
@@ -7290,7 +7290,7 @@ function tdCommit(){
   var subs=[]; var _pv=(t.subs||[]); document.querySelectorAll("#tdSubs .sub-row").forEach(function(r){ var inp=r.querySelector(".sub-in"); var v=inp?inp.value.trim():""; if(!v) return; var _id=r.getAttribute("data-sid")||""; var _b=_id?_pv.find(function(x){return x&&x.id===_id;}):null; var _sd=_b?Object.assign({},_b):{}; _sd.t=v; _sd.done=r.querySelector(".sub-chk").classList.contains("done"); if(_id)_sd.id=_id; _sd.assignee=r.getAttribute("data-asg")||""; _sd.due=r.getAttribute("data-due")||""; _sd.desc=r.getAttribute("data-desc")||"";   /* assign unconditionally so CLEARING an assignee/due/desc actually persists (the row always mirrors the current value) */ subs.push(_sd); });
   var tm=document.getElementById("tdTime"), st=document.getElementById("tdStatus"), pr=document.getElementById("tdPrio"), de=document.getElementById("tdDesc"), ag=document.getElementById("tdAssignee"), tg=document.getElementById("tdTags"), sd=document.getElementById("tdStart"), du=document.getElementById("tdDue");
   var _wsel=document.getElementById("tdWs"); var f={t:te.value.trim(),ws:(_wsel&&_wsel.value)?_wsel.value:t.ws,desc:de?rteHTML(de):t.desc,status:st?st.value:t.status,priority:pr?pr.value:t.priority,start:sd?sd.value:t.start,due:du?du.value:t.due,time:tm?tm.value:t.time,assignee:ag?ag.value.trim():t.assignee,tags:tg?tg.value.split(",").map(function(x){return x.trim();}).filter(Boolean):t.tags,subs:subs};
-  f.done=(f.status===completedStatusId(f.ws));
+  f.done=(f.status===completedStatusId(f.ws)); try{gcApply(f);}catch(_g){}
   if(!f.done && id) notifUndismiss("task:"+id);   /* moved back out of Done — the reminder is live again */
   if(!f.done && id) notifUndismiss("task:"+id);   /* moved back out of Done — the reminder is live again */   /* the done column belongs to the task's workspace */
   try{ _nestedDiff("#"+id+"/s", t.subs, subs, _subKey); }catch(_){}
@@ -7353,7 +7353,7 @@ function tdDateLabel(){
   else if(s) txt=esc(_pdShort(s));
   var ic='';
   if(!txt){ f.innerHTML='<span class="tdd-ph">Set dates</span>'+ic; }
-  else { f.innerHTML='<span class="tdd-v">'+txt+'</span>'+(tm?'<span class="tdd-sep">&middot;</span><span class="tdd-t">'+esc(prettyTime(tm))+'</span>':'')+ic; }
+  else { f.innerHTML='<span class="tdd-v">'+txt+'</span>'+(tm?'<span class="tdd-sep">&middot;</span><span class="tdd-t">'+esc(tschRange(tm,(document.getElementById("tdTimeEnd")||{}).value||""))+'</span>':'')+ic; }
   if(_tdReady){ try{tdCommit();}catch(_){} }
 }
 var _tsch=null;
@@ -7885,8 +7885,8 @@ function saveTask(id){
   var title=document.getElementById("tdTitle").value.trim(); if(!title){ toast("Title is required"); return; }
   var subs=[]; var _pv=(id?(((data.tasks||[]).find(function(x){return x.id===id;})||{}).subs||[]):[]); document.querySelectorAll("#tdSubs .sub-row").forEach(function(r){ var inp=r.querySelector(".sub-in"); var v=inp?inp.value.trim():""; if(!v) return; var _id=r.getAttribute("data-sid")||""; var _b=_id?_pv.find(function(x){return x&&x.id===_id;}):null; var _sd=_b?Object.assign({},_b):{}; _sd.t=v; _sd.done=r.querySelector(".sub-chk").classList.contains("done"); if(_id)_sd.id=_id; _sd.assignee=r.getAttribute("data-asg")||""; _sd.due=r.getAttribute("data-due")||""; _sd.desc=r.getAttribute("data-desc")||"";   /* assign unconditionally so CLEARING an assignee/due/desc actually persists (the row always mirrors the current value) */ subs.push(_sd); });
   var tm=document.getElementById("tdTime");
-  var _wsSel=document.getElementById("tdWs"); var f={ws:(_wsSel?_wsSel.value:wsDefault()),t:title,desc:rteHTML(document.getElementById("tdDesc")),status:document.getElementById("tdStatus").value,priority:document.getElementById("tdPrio").value,start:document.getElementById("tdStart").value,due:document.getElementById("tdDue").value,time:tm?tm.value:"",gcal:gcFormVal(),dur:gcFormDur(),assignee:document.getElementById("tdAssignee").value.trim(),tags:document.getElementById("tdTags").value.split(",").map(function(x){return x.trim();}).filter(Boolean),subs:subs};
-  f.done=(f.status===completedStatusId(f.ws));
+  var _wsSel=document.getElementById("tdWs"); var f={ws:(_wsSel?_wsSel.value:wsDefault()),t:title,desc:rteHTML(document.getElementById("tdDesc")),status:document.getElementById("tdStatus").value,priority:document.getElementById("tdPrio").value,start:document.getElementById("tdStart").value,due:document.getElementById("tdDue").value,time:tm?tm.value:"",assignee:document.getElementById("tdAssignee").value.trim(),tags:document.getElementById("tdTags").value.split(",").map(function(x){return x.trim();}).filter(Boolean),subs:subs};
+  f.done=(f.status===completedStatusId(f.ws)); try{gcApply(f);}catch(_g){}
   if(id){ var t=(data.tasks||[]).find(function(x){return x.id===id;}); if(t){ _nestedDiff("#"+id+"/s", t.subs, subs, _subKey); Object.assign(t,f); t.updated=Date.now(); } }
   else { data.tasks.unshift(Object.assign({id:uid(),project:"",created:Date.now(),updated:Date.now()},f)); _bumpTaskOrder(); }
   save(); closeModal(); render(); toast(id?"Task updated":"Task created");
@@ -10965,14 +10965,15 @@ var GC_LENS=[15,30,45,60,90,120];
 function gcLenLabel(m){return m<60?m+" min":(m%60?(m/60).toFixed(1).replace(/\.0$/,"")+" h":(m/60)+" h");}
 function gcRowHTML(t){t=t||{};var on=t.gcal!==false,d=+t.dur||30,conn=!!(data.settings&&data.settings.calConnected);
  return '<div class="tdp-row tdp-gcrow" id="tdGcRow"><span class="tdp-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3M9 15l2 2 4-4"/></svg>Calendar</span><div class="tdp-in tdp-gcin">'
-  +'<button type="button" class="tdp-gcsw'+(on?' on':'')+'" id="tdGcBtn" role="switch" aria-checked="'+on+'" onclick="gcToggleRow()"><i></i><span>Google Calendar</span></button>'
+  +'<button type="button" class="tdp-gcsw'+(on?' on':'')+'" id="tdGcBtn" role="switch" aria-checked="'+on+'" aria-label="Send to Google Calendar" title="Send to Google Calendar" onclick="gcToggleRow()"><i></i></button>'
   +'<span class="tdp-gcnote" id="tdGcNote">'+(conn?'Add a time to send it':'<a href="javascript:void 0" onclick="openSettings()">Connect Google</a> to send it')+'</span>'
-  +'<input type="hidden" id="tdGcal" value="'+(on?'on':'off')+'"><input type="hidden" id="tdDur" value="'+d+'"></div></div>'
-  +'<div class="tdp-row" id="tdGcLenRow"'+(on?'':' hidden')+'><span class="tdp-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>Duration</span><div class="tdp-in"><div class="tdp-gclen" id="tdGcLen">'+GC_LENS.map(function(m){return '<button type="button" data-m="'+m+'" class="'+(m===d?'on':'')+'" onclick="gcPickLen('+m+')">'+gcLenLabel(m)+'</button>';}).join("")+'</div></div></div>';}
-function gcToggleRow(){var b=document.getElementById("tdGcBtn"),h=document.getElementById("tdGcal"),l=document.getElementById("tdGcLenRow");if(!b||!h)return;var on=h.value!=="on";h.value=on?"on":"off";b.classList.toggle("on",on);b.setAttribute("aria-checked",on);if(l)l.hidden=!on;gcNoteSync();}
-function gcPickLen(m){var h=document.getElementById("tdDur");if(h)h.value=m;document.querySelectorAll("#tdGcLen [data-m]").forEach(function(x){x.classList.toggle("on",+x.dataset.m===m);});}
-function gcFormVal(){var h=document.getElementById("tdGcal");return h&&h.value==="off"?false:undefined;}
-function gcFormDur(){var h=document.getElementById("tdDur");var v=h?+h.value:0;return v&&v!==30?v:undefined;}
+  +'<input type="hidden" id="tdGcal" value="'+(on?'on':'off')+'"></div></div>';}
+function gcToggleRow(){var b=document.getElementById("tdGcBtn"),h=document.getElementById("tdGcal"),l=document.getElementById("tdGcLenRow");if(!b||!h)return;var on=h.value!=="on";h.value=on?"on":"off";b.classList.toggle("on",on);b.setAttribute("aria-checked",on);if(l)l.hidden=!on;gcNoteSync();_gcCommit();}
+function _gcCommit(){try{if(typeof _tdReady!=="undefined"&&_tdReady&&typeof _tdId!=="undefined"&&_tdId)tdCommit();}catch(e){}}
+function gcPickLen(m){var h=document.getElementById("tdDur");if(h)h.value=m;var s=document.getElementById("tdDurSel");if(s&&+s.value!==m){s.value=String(m);try{_csRelabel(s);}catch(e){}}_gcCommit();}
+function gcApply(f){var h=document.getElementById("tdGcal");if(!h||!document.getElementById("tdGcRow"))return;f.gcal=h.value==="off"?false:undefined;
+ var e=document.getElementById("tdTimeEnd");if(e){var en=f.time?(e.value||""):"";f.timeEnd=en||undefined;var dm=en?_tmDiff(f.time,en):0;f.dur=dm&&dm!==30?dm:undefined;}}
+(function(){if(typeof tdPills!=="function")return;var p0=tdPills;tdPills=function(){var r=p0.apply(this,arguments);try{var s=document.getElementById("tdDurSel");if(s&&s._csbtn)s._csbtn.classList.add("tdp-pill-b","tdp-pill-dur");}catch(e){}return r;};})();
 function gcNoteSync(){var n=document.getElementById("tdGcNote");if(!n)return;var due=(document.getElementById("tdDue")||{}).value||"",tm=(document.getElementById("tdTime")||{}).value||"",on=((document.getElementById("tdGcal")||{}).value)!=="off",conn=!!(data.settings&&data.settings.calConnected);
  n.style.display=(!conn||(on&&!(due&&tm)))?"":"none";}
 setInterval(function(){if(document.getElementById("tdGcRow"))gcNoteSync();},600);
@@ -10984,7 +10985,7 @@ function _gcPut(m){try{localStorage.setItem(_gcKey(),JSON.stringify(m));}catch(e
 function _gcWanted(t){return !!(t&&t.gcal!==false&&!t.archived&&/^\d{4}-\d{2}-\d{2}$/.test(t.due||"")&&/^\d{1,2}:\d{2}/.test(t.time||""));}
 function _gcTxt(h){if(!h)return "";try{var d=document.createElement("div");d.innerHTML=String(h).replace(/<(br|\/p|\/div|\/li)[^>]*>/gi,"$&\n");return (d.textContent||"").replace(/\n{3,}/g,"\n\n").trim();}catch(e){return String(h);}}
 function _gcBody(t){var p=function(n){return ("0"+n).slice(-2);};var tm=String(t.time).match(/^(\d{1,2}):(\d{2})/);if(!tm)return null;
- var st=new Date(t.due+"T"+p(+tm[1])+":"+tm[2]+":00");if(isNaN(st))return null;var en=new Date(st.getTime()+((+t.dur||30)*60000));
+ var st=new Date(t.due+"T"+p(+tm[1])+":"+tm[2]+":00");if(isNaN(st))return null;var en=new Date(st.getTime()+((t.timeEnd?_tmDiff(t.time,t.timeEnd):0)||(+t.dur||30))*60000);
  var f=function(d){return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":00";};
  var tz="Asia/Riyadh";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
  var desc=_gcTxt(t.desc);var subs=(t.subs||[]).filter(function(x){return x&&x.t;}).map(function(x){return (x.done?"☑ ":"☐ ")+x.t;});
@@ -10995,6 +10996,63 @@ async function _gcUpsert(id,body){var eid=_gcEid(id);
  try{await calApi("events/"+eid,"PATCH",body);}
  catch(e){var c=_gcCode(e);if(c===404||c===410){await calApi("events","POST",Object.assign({id:eid},body));}else throw e;}}
 async function _gcRemove(id){try{await calApi("events/"+_gcEid(id),"DELETE");}catch(e){var c=_gcCode(e);if(!(c===404||c===410))throw e;}}
+
+/* ===== Task date picker v2 (task panel only): Start → Due line, shaded range,
+   time as one footer line; tapping it opens From / To lists. Subtasks keep the old picker. ===== */
+function _tmMin(v){var m=String(v||"").match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;}
+function _tmStr(n){n=((n%1440)+1440)%1440;return ("0"+Math.floor(n/60)).slice(-2)+":"+("0"+(n%60)).slice(-2);}
+function _tmDiff(a,b){var x=_tmMin(a),y=_tmMin(b);if(x==null||y==null)return 0;var d=y-x;if(d<=0)d+=1440;return d;}
+function _tm12(v,ap){var n=_tmMin(v);if(n==null)return "";var h=Math.floor(n/60),m=n%60,p=h>=12?"PM":"AM",h12=h%12||12;return h12+":"+("0"+m).slice(-2)+(ap?" "+p:"");}
+function tschRange(a,b){if(!a)return "";if(!b)return _tm12(a,1);var pa=(_tmMin(a)>=720),pb=(_tmMin(b)>=720);return pa===pb?_tm12(a,0)+" – "+_tm12(b,1):_tm12(a,1)+" – "+_tm12(b,1);}
+function gcEndOf(t){if(!t||!t.time)return "";if(t.timeEnd)return t.timeEnd;var n=_tmMin(t.time);return n==null?"":_tmStr(n+(+t.dur||30));}
+function _tschPlace2(pop,btn){var r=btn.getBoundingClientRect(),W=pop.offsetWidth||300,ph=pop.offsetHeight||420;var left=Math.max(8,Math.min(r.left,window.innerWidth-W-8));var below=window.innerHeight-r.bottom>=ph+8;var top=below?r.bottom+6:Math.max(8,r.top-ph-6);pop.style.left=left+"px";pop.style.top=top+"px";}
+function tdSched2(btn){
+ var S=document.getElementById("tdStart"),D=document.getElementById("tdDue"),T=document.getElementById("tdTime"),E=document.getElementById("tdTimeEnd");
+ var active=(S.value&&!D.value)?"start":"due",view="cal";
+ var bi=(active==="due"?D.value:S.value)||D.value||S.value||"";var b=bi?new Date(bi+"T00:00"):new Date();var cur={y:b.getFullYear(),m:b.getMonth()};
+ var pop=document.createElement("div");pop.className="dp-pop tdsch-pop tdsch2";
+ var P=function(n){return ("0"+n).slice(-2);};
+ var chg=function(){try{tdDateLabel();}catch(e){}};
+ var CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ var LA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',RA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+ function fld(k,lab,v){return '<button type="button" class="t2-f'+(active===k?" on":"")+'" data-f="'+k+'"><span class="k">'+lab+'</span><span class="v'+(v?"":" add")+'">'+(v?esc(_pdShort(v)):(k==="start"?"+ Add":"Set"))+'</span></button>';}
+ function draw(){var h;
+  if(view==="cal"){
+   h='<div class="t2-rg">'+fld("start","Start",S.value)+'<span class="t2-ar">&rarr;</span>'+fld("due","Due",D.value)+'</div>';
+   var first=new Date(cur.y,cur.m,1),st=first.getDay(),days=new Date(cur.y,cur.m+1,0).getDate(),td=new Date(),tIso=td.getFullYear()+"-"+P(td.getMonth()+1)+"-"+P(td.getDate());
+   h+='<div class="t2-hd"><button type="button" class="t2-nav" data-n="-1" aria-label="Previous month">'+LA+'</button><div class="t2-title">'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</div><button type="button" class="t2-nav" data-n="1" aria-label="Next month">'+RA+'</button></div>';
+   h+='<div class="t2-grid">'+["S","M","T","W","T","F","S"].map(function(w){return '<span class="t2-w">'+w+'</span>';}).join("");
+   for(var i=0;i<st;i++)h+='<span></span>';
+   var a=S.value,z=D.value,rng=a&&z&&a<z;
+   for(var d=1;d<=days;d++){var iso=cur.y+"-"+P(cur.m+1)+"-"+P(d),c="t2-d";
+    if(rng){if(iso===a)c+=" a";else if(iso===z)c+=" z";else if(iso>a&&iso<z)c+=" in";}else if(iso===a||iso===z)c+=" sel";
+    if(iso===tIso)c+=" today";h+='<button type="button" class="'+c+'" data-iso="'+iso+'">'+d+'</button>';}
+   h+='</div><div class="t2-ft"><button type="button" class="t2-tm" data-go="time">'+CK+(T.value?esc(tschRange(T.value,E.value)):"Add time")+'</button><button type="button" class="t2-clr" data-clr="all">Clear</button></div>';
+  }else{
+   var dd=D.value||S.value,dl=dd?new Date(dd+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"Time";
+   var s0=_tmMin(T.value),e0=_tmMin(E.value),fromL="",toL="";
+   for(var n=0;n<1440;n+=15){fromL+='<button type="button" class="t2-o'+(n===s0?" on":"")+'" data-from="'+n+'">'+_tm12(_tmStr(n),1)+'</button>';}
+   if(s0!=null){for(var k=15;k<=720;k+=15){var en=s0+k,dm=k<60?k+"m":(Math.floor(k/60)+"h"+(k%60?" "+(k%60)+"m":""));toL+='<button type="button" class="t2-o'+((en%1440)===e0?" on":"")+'" data-to="'+(en%1440)+'">'+_tm12(_tmStr(en),1)+'<small>'+dm+'</small></button>';}}
+   h='<div class="t2-hd"><button type="button" class="t2-nav" data-go="cal" aria-label="Back to calendar">'+LA+'</button><div class="t2-title">'+esc(dl)+'</div><span style="width:30px"></span></div>'
+    +'<div class="t2-lists"><div><div class="k">From</div><div class="t2-col" data-col="from">'+fromL+'</div></div><div><div class="k">To</div><div class="t2-col" data-col="to">'+(toL||'<p class="t2-hint">Pick a start time first</p>')+'</div></div></div>'
+    +'<div class="t2-ft"><button type="button" class="t2-clr" data-clr="time">Remove time</button><button type="button" class="t2-tm t2-done" data-go="cal">Done</button></div>';
+  }
+  pop.innerHTML=h;
+  if(view==="time")pop.querySelectorAll(".t2-col").forEach(function(col){var on=col.querySelector(".on")||(col.dataset.col==="from"?col.querySelector('[data-from="540"]'):null);if(on)col.scrollTop=on.offsetTop-col.clientHeight/2+on.offsetHeight/2;});
+ }
+ draw();document.body.appendChild(pop);_tschPlace2(pop,btn);
+ pop.addEventListener("click",function(e){var x;
+  if((x=e.target.closest("[data-f]"))){active=x.dataset.f;var v=active==="start"?S.value:D.value;if(v){var q=new Date(v+"T00:00");cur.y=q.getFullYear();cur.m=q.getMonth();}draw();return;}
+  if((x=e.target.closest(".t2-nav[data-n]"))){cur.m+=+x.dataset.n;if(cur.m<0){cur.m=11;cur.y--;}if(cur.m>11){cur.m=0;cur.y++;}draw();return;}
+  if((x=e.target.closest(".t2-d"))){var iso=x.dataset.iso;if(active==="start"){S.value=iso;if(D.value&&D.value<iso)D.value=iso;active="due";}else{D.value=iso;if(S.value&&S.value>iso)S.value=iso;}chg();draw();return;}
+  if((x=e.target.closest("[data-go]"))){view=x.dataset.go;draw();_tschPlace2(pop,btn);return;}
+  if((x=e.target.closest("[data-from]"))){var n=+x.dataset.from,old=_tmMin(T.value),len=(old!=null&&E.value)?_tmDiff(T.value,E.value):30;T.value=_tmStr(n);E.value=_tmStr(n+len);if(!D.value&&!S.value){var t0=new Date();D.value=t0.getFullYear()+"-"+P(t0.getMonth()+1)+"-"+P(t0.getDate());}chg();draw();return;}
+  if((x=e.target.closest("[data-to]"))){E.value=_tmStr(+x.dataset.to);chg();draw();return;}
+  if((x=e.target.closest("[data-clr]"))){if(x.dataset.clr==="time"){T.value="";E.value="";view="cal";}else{S.value="";D.value="";T.value="";E.value="";}chg();draw();_tschPlace2(pop,btn);return;}
+ });
+ _tsch={pop:pop,btn:btn};setTimeout(function(){document.addEventListener("mousedown",_tschOut,true);},0);
+}
+(function(){var o=tdSchedOpen;tdSchedOpen=function(btn,startI){if(_tsch){tdSchedClose();return;}if(startI||!document.getElementById("tdTimeEnd"))return o.apply(this,arguments);return tdSched2(btn);};})();
 var _gcT=null,_gcBusy=false,_gcAgain=false;
 function gcSchedule(ms){clearTimeout(_gcT);_gcT=setTimeout(gcSync,ms==null?2500:ms);}
 async function gcSync(){
@@ -11031,6 +11089,40 @@ async function gcSync(){
 .tdp-gclen button.on{background:var(--card);color:var(--violet);box-shadow:0 1px 3px rgba(38,34,92,.14)}
 html.dark .tdp-gclen button.on{color:var(--lilac)}
 .tdp-gcnote{font-size:.74rem;color:var(--muted)}.tdp-gcnote a{color:var(--lavender)}
+.tdsch2{width:300px;padding:16px}
+.tdsch2 .t2-rg{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.tdsch2 .t2-f{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:0 0 5px;border-bottom:2px solid transparent;cursor:pointer;font:inherit;color:var(--text)}
+.tdsch2 .t2-f .k{font-size:.62rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.tdsch2 .t2-f .v{font-size:.95rem;font-weight:600}.tdsch2 .t2-f .v.add{color:var(--lavender)}
+.tdsch2 .t2-f.on{border-bottom-color:var(--lavender)}.tdsch2 .t2-f.on .k{color:var(--violet)}
+html.dark .tdsch2 .t2-f.on .k{color:var(--lilac)}
+.tdsch2 .t2-ar{color:var(--muted);opacity:.6;padding-bottom:8px}
+.tdsch2 .t2-hd{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.tdsch2 .t2-title{font-family:'Marcellus',serif;font-size:1.05rem;color:var(--text)}
+.tdsch2 .t2-nav{width:30px;height:30px;border-radius:50%;border:0;background:rgba(129,126,255,.1);color:var(--lavender);display:grid;place-items:center;cursor:pointer}
+.tdsch2 .t2-nav svg{width:15px;height:15px}.tdsch2 .t2-nav:hover{background:rgba(129,126,255,.2)}
+.tdsch2 .t2-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;margin-top:10px;text-align:center}
+.tdsch2 .t2-w{font-size:.68rem;font-weight:700;color:var(--muted);padding-bottom:4px}
+.tdsch2 .t2-d{height:34px;border:0;background:none;color:var(--text);font:inherit;font-size:.84rem;cursor:pointer;border-radius:10px}
+.tdsch2 .t2-d:hover{background:rgba(129,126,255,.12)}
+.tdsch2 .t2-d.today{box-shadow:inset 0 0 0 1.5px var(--lavender)}
+.tdsch2 .t2-d.in{background:rgba(129,126,255,.13);border-radius:0}
+.tdsch2 .t2-d.a{background:var(--lilac);color:#fff;border-radius:10px 0 0 10px;font-weight:700}
+.tdsch2 .t2-d.z,.tdsch2 .t2-d.sel{background:var(--violet);color:#fff;font-weight:700}.tdsch2 .t2-d.z{border-radius:0 10px 10px 0}
+.tdsch2 .t2-ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.tdsch2 .t2-tm{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--violet);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;padding:4px 2px;border-radius:8px}
+html.dark .tdsch2 .t2-tm{color:var(--lilac)}
+.tdsch2 .t2-tm svg{width:16px;height:16px}.tdsch2 .t2-tm:hover{text-decoration:underline}
+.tdsch2 .t2-clr{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;padding:4px 2px}.tdsch2 .t2-clr:hover{color:var(--text)}
+.tdsch2 .t2-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tdsch2 .t2-lists .k{font-size:.62rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:0 0 6px 4px}
+.tdsch2 .t2-col{height:252px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px;scrollbar-width:thin}
+.tdsch2 .t2-o{display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:var(--text);font:inherit;font-size:.86rem;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:start;flex:none}
+.tdsch2 .t2-o small{font-size:.7rem;color:var(--muted)}
+.tdsch2 .t2-o:hover{background:rgba(129,126,255,.12)}
+.tdsch2 .t2-o.on{background:var(--lavender);color:#fff;font-weight:700}.tdsch2 .t2-o.on small{color:rgba(255,255,255,.8)}
+.tdsch2 .t2-hint{font-size:.78rem;color:var(--muted);margin:8px 4px}
+
 </style>
 </body>
 </html>
