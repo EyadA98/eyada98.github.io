@@ -2663,7 +2663,7 @@ function renderMonthSel(selected){
   const sel = document.getElementById("monthSel");
   const months = Object.keys(data.actuals).sort();
   const cur = selected || sel.value || months[months.length-1];
-  sel.innerHTML = months.map(m=>`<option ${m===cur?"selected":""}>${esc(m)}</option>`).join("");
+  sel.innerHTML = months.length ? months.map(m=>`<option ${m===cur?"selected":""}>${esc(m)}</option>`).join("") : `<option value="" disabled selected>No months yet</option>`;
 }
 
 /* ---------- ROI ---------- */
@@ -3477,7 +3477,7 @@ html.dark .fx-pop{border-color:rgba(255,255,255,.1);background:#15103a;color:#ec
   place(pop,sel);const on=pop.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});}
  /* calendar */
  const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
- function openDate(inp){close();owner=inp;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value);let cur=m?new Date(+m[1],+m[2]-1,1):new Date();cur.setDate(1);
+ function openDate(inp){if(window.BVPick){close();BVPick.open({anchor:inp,date:inp,closeOnPick:true,clear:!inp.required,onChange:function(){fire(inp);}});return;}close();owner=inp;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value);let cur=m?new Date(+m[1],+m[2]-1,1):new Date();cur.setDate(1);
   pop=document.createElement('div');pop.className='fx-pop fx-cal';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose a date');
   const draw=()=>{const y=cur.getFullYear(),mo=cur.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate(),today=iso(new Date());let h='<header><button type="button" data-n="-1" aria-label="Previous month">‹</button><strong>'+cur.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</strong><button type="button" data-n="1" aria-label="Next month">›</button></header><div class="g">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<span>'+d+'</span>').join('');for(let i=0;i<first;i++)h+='<i></i>';for(let d=1;d<=days;d++){const v=iso(new Date(y,mo,d));h+='<button type="button" data-v="'+v+'" class="'+(v===inp.value?'on':'')+(v===today?' td':'')+'">'+d+'</button>';}pop.innerHTML=h+'</div><footer><button type="button" data-v="">Clear</button><button type="button" data-v="'+today+'">Today</button></footer>';};
   draw();pop.addEventListener('mousedown',e=>e.preventDefault());
@@ -3491,6 +3491,242 @@ html.dark .fx-pop{border-color:rgba(255,255,255,.1);background:#15103a;color:#ec
   if(owner&&owner.tagName==='SELECT'&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){e.preventDefault();const bs=[...pop.querySelectorAll('button[data-i]:not([disabled])')];let i=bs.findIndex(b=>b.classList.contains('kb'));if(i<0)i=bs.findIndex(b=>b.classList.contains('on'));if(e.key==='Enter'){(bs[i]||bs[0])?.click();return;}if(!bs.length)return;bs.forEach(b=>b.classList.remove('kb'));i=Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowDown'?1:-1)));bs[i].classList.add('kb');bs[i].scrollIntoView({block:'nearest'});}
   else if(owner&&owner.tagName==='INPUT'&&e.key==='Tab')close();},true);
  addEventListener('resize',close);document.addEventListener('scroll',e=>{if(pop&&!pop.contains(e.target))close();},true);
+})();
+</script>
+<style id="bvpick-css">
+/* ===== BVPick v1 — Eyad brand date & time picker =====
+   Map these to your product's tokens; the fallbacks are the brand defaults. */
+.bvp{--bvp-bg:var(--card,#fff);--bvp-fg:var(--text,#2a1d44);--bvp-mut:var(--muted,#6a5f86);--bvp-bd:var(--border,#e7e0f5);
+  --bvp-acc:var(--lavender,#817eff);--bvp-acc2:var(--violet,#4a38b5);--bvp-lil:var(--lilac,#b3a9ff);--bvp-soft:rgba(129,126,255,.12);
+  --bvp-font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--bvp-head:'Marcellus',Georgia,serif;
+  position:fixed;z-index:10050;width:300px;box-sizing:border-box;padding:16px;border-radius:18px;background:var(--bvp-bg);color:var(--bvp-fg);
+  border:1px solid var(--bvp-bd);box-shadow:0 6px 14px rgba(42,29,68,.09),0 22px 48px rgba(67,49,99,.16);font-family:var(--bvp-font);font-size:14px;line-height:1.3;
+  animation:bvpIn .16s cubic-bezier(.22,.61,.36,1)}
+@keyframes bvpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html.dark .bvp{--bvp-bg:var(--card,#1d1745);--bvp-fg:var(--text,#ece8ff);--bvp-mut:var(--muted,#a99ccb);--bvp-bd:var(--border,rgba(255,255,255,.1));--bvp-acc2:#6c5ce7;--bvp-soft:rgba(154,151,255,.16);box-shadow:0 22px 54px -20px rgba(129,126,255,.55),0 10px 26px rgba(0,0,0,.5)}
+.bvp *{box-sizing:border-box}
+.bvp button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bvp button:focus-visible{outline:2px solid var(--bvp-acc);outline-offset:1px}
+.bvp-rg{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bvp-bd)}
+.bvp-f{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0 0 5px!important;border-bottom:2px solid transparent!important}
+.bvp-f .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--bvp-mut)}
+.bvp-f .v{font-size:15px;font-weight:600}.bvp-f .v.add{color:var(--bvp-acc)}
+.bvp-f.on{border-bottom-color:var(--bvp-acc)!important}.bvp-f.on .k{color:var(--bvp-acc2)}
+html.dark .bvp-f.on .k{color:var(--bvp-lil)}
+.bvp-ar{color:var(--bvp-mut);opacity:.6;padding-bottom:8px}
+.bvp-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bvp-title{font-family:var(--bvp-head);font-size:17px;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bvp-sp{width:30px;flex:none}
+.bvp-nav{width:30px;height:30px;flex:none;border-radius:50%;background:var(--bvp-soft)!important;color:var(--bvp-acc)!important;display:grid;place-items:center}
+.bvp-nav svg{width:15px;height:15px}.bvp-nav:hover{filter:brightness(.95)}
+.bvp-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;margin-top:10px;text-align:center}
+.bvp-w{font-size:11px;font-weight:700;color:var(--bvp-mut);padding-bottom:4px}
+.bvp-d{height:34px;border-radius:10px!important;font-size:13.5px!important;font-variant-numeric:tabular-nums}
+.bvp-d:hover{background:var(--bvp-soft)!important}
+.bvp-d:disabled{opacity:.28;cursor:not-allowed}
+.bvp-d.today{box-shadow:inset 0 0 0 1.5px var(--bvp-acc)}
+.bvp-d.in{background:var(--bvp-soft)!important;border-radius:0!important}
+.bvp-d.a{background:var(--bvp-lil)!important;color:#fff!important;border-radius:10px 0 0 10px!important;font-weight:700}
+.bvp-d.z,.bvp-d.sel{background:var(--bvp-acc2)!important;color:#fff!important;font-weight:700}
+.bvp-d.z{border-radius:0 10px 10px 0!important}
+.bvp[dir=rtl] .bvp-d.a{border-radius:0 10px 10px 0!important}.bvp[dir=rtl] .bvp-d.z{border-radius:10px 0 0 10px!important}
+.bvp-ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--bvp-bd)}
+.bvp-tm{display:inline-flex;align-items:center;gap:7px;color:var(--bvp-acc2)!important;font-size:13.5px!important;font-weight:700!important;padding:4px 2px!important;border-radius:8px}
+html.dark .bvp-tm{color:var(--bvp-lil)!important}
+.bvp-tm svg{width:16px;height:16px}.bvp-tm:hover span,.bvp-tm.bvp-done:hover{text-decoration:underline}
+.bvp-clr{color:var(--bvp-mut)!important;font-size:13px!important;padding:4px 2px!important}.bvp-clr:hover{color:var(--bvp-fg)!important}
+.bvp-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.bvp-lists.one{grid-template-columns:1fr}
+.bvp-lists .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--bvp-mut);margin:0 10px}
+.bvp-col{height:252px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:12px 0;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.bvp-col::-webkit-scrollbar{display:none}
+.bvp-o{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 10px!important;border-radius:10px!important;font-size:13.5px!important;text-align:start;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bvp-o small{font-size:11px;color:var(--bvp-mut)}
+.bvp-o:hover{background:var(--bvp-soft)!important}
+.bvp-o.on{background:var(--bvp-acc)!important;color:#fff!important;font-weight:700}.bvp-o.on small{color:rgba(255,255,255,.82)}
+.bvp-o.none{color:var(--bvp-mut)}.bvp-o.none.on{color:#fff!important}
+.bvp-hint{font-size:12.5px;color:var(--bvp-mut);margin:8px 10px}
+.bvp-time{width:240px}
+@media (max-width:420px){.bvp{width:calc(100vw - 16px)}}
+/* the field that opens it (optional helper) */
+.bvp-field{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;white-space:nowrap;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid var(--border,#e7e0f5);background:var(--card,#fff);color:var(--text,#2a1d44);font:inherit;text-align:start;cursor:pointer}
+.bvp-field .ph{color:var(--muted,#6a5f86);opacity:.8}.bvp-field svg{width:15px;height:15px;color:var(--lavender,#817eff);flex:none}
+.bvp.bvp-static{position:relative;z-index:auto;animation:none;left:auto;top:auto}
+
+td .bvp-field{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);padding:7px 9px;border-radius:9px;font-size:.9rem;font-weight:500;white-space:nowrap}
+td .bvp-field:hover{background:rgba(255,255,255,.85)}
+html.dark td .bvp-field{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+html.dark td .bvp-field:hover{background:rgba(255,255,255,.10)}
+/* ===== BVTip v1 — brand tooltip ===== */
+.bvtip{position:fixed;z-index:10060;left:0;top:0;max-width:260px;padding:6px 10px;border-radius:9px;background:#2a1d44;color:#fff;
+  font:600 12px/1.35 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;pointer-events:none;
+  box-shadow:0 6px 18px rgba(42,29,68,.22);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;white-space:pre-line}
+.bvtip.below{transform:translateY(-3px)}
+.bvtip.on{opacity:1;transform:none}
+html.dark .bvtip{background:#ece7fb;color:#15103a;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+body.T-night .bvtip{background:#ece7fb;color:#15103a}
+@media (hover:none){.bvtip{display:none}}
+@media (prefers-reduced-motion:reduce){.bvtip{transition:none}}
+
+</style>
+<script id="bvpick-js">
+/* ===== BVPick v1 — Eyad brand date & time picker (shared by every product) =====
+   One popover, three shapes:
+     • date        — a calendar; picking a day closes it (Today / Clear in the footer)
+     • schedule    — optional "Start → Due" line, shaded range, time in the footer;
+                     tapping the time swaps the calendar for From / To lists
+     • time only   — one scrolling list in 15-minute steps
+   Values are plain strings ("YYYY-MM-DD", "HH:MM") held in {value} boxes, so it works with
+   hidden <input>s or simple objects. Colours come from CSS variables (see bvpick.css).
+   API:
+     BVPick.open({anchor, date, start?, time?, end?, onChange?, closeOnPick?, closeOnEnd?, active?,
+                  today?, clear?, min?, max?, labels?, timeOnly?, title?, step?, i18n?, rtl?, cls?, onClose?})
+     BVPick.close();  BVPick.isOpenFor(anchor)
+     BVPick.auto()   — turn every <input type=date|time> on the page into a brand field (watches new ones)
+     BVPick.enhance(root) — the same, once, inside root */
+(function(){
+  if(window.BVPick)return;
+  var cur=null;
+  var P=function(n){return ("0"+n).slice(-2);};
+  var iso=function(d){return d.getFullYear()+"-"+P(d.getMonth()+1)+"-"+P(d.getDate());};
+  var tmin=function(v){var m=String(v||"").match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;};
+  var tstr=function(n){n=((n%1440)+1440)%1440;return P(Math.floor(n/60))+":"+P(n%60);};
+  var tdiff=function(a,b){var x=tmin(a),y=tmin(b);if(x==null||y==null)return 0;var d=y-x;if(d<=0)d+=1440;return d;};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  var EN={start:"Start",due:"Due",add:"+ Add",set:"Set",addTime:"Add time",clear:"Clear",today:"Today",from:"From",to:"To",time:"Time",noEnd:"No end time",removeTime:"Remove time",done:"Done",first:"Pick a start time first",prev:"Previous month",next:"Next month",back:"Back to calendar",wd:["S","M","T","W","T","F","S"],locale:undefined,am:"AM",pm:"PM"};
+  function t12(v,ap,L){var n=tmin(v);if(n==null)return "";var h=Math.floor(n/60),m=n%60,p=h>=12?L.pm:L.am;return (h%12||12)+":"+P(m)+(ap?" "+p:"");}
+  function range(a,b,L){if(!a)return "";if(!b)return t12(a,1,L);var pa=tmin(a)>=720,pb=tmin(b)>=720;return pa===pb?t12(a,0,L)+" – "+t12(b,1,L):t12(a,1,L)+" – "+t12(b,1,L);}
+  function dur(k){return k<60?k+"m":(Math.floor(k/60)+"h"+(k%60?" "+(k%60)+"m":""));}
+  function short(v,L){var d=new Date(v+"T00:00");return isNaN(d)?v:d.toLocaleDateString(L.locale,{month:"short",day:"numeric"});}
+  var LA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+  var RA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  var CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function place(pop,a){if(!a||!a.getBoundingClientRect)return;var r=a.getBoundingClientRect(),W=pop.offsetWidth||300,H=pop.offsetHeight||420,vw=window.innerWidth,vh=window.innerHeight;
+    var left=cur&&cur.o.rtl?r.right-W:r.left;left=Math.max(8,Math.min(left,vw-W-8));var below=vh-r.bottom>=H+8;var top=below?r.bottom+6:Math.max(8,r.top-H-6);pop.style.left=left+"px";pop.style.top=top+"px";}
+  function close(){if(!cur)return;var c=cur;cur=null;c.pop.remove();document.removeEventListener("mousedown",c.out,true);window.removeEventListener("keydown",c.key,true);window.removeEventListener("resize",c.rs);if(c.o.onClose)try{c.o.onClose();}catch(e){}}
+  function open(o){
+    if(cur&&cur.o.anchor===o.anchor){close();return;}close();
+    var L={};for(var k in EN)L[k]=EN[k];if(o.i18n)for(k in o.i18n)L[k]=o.i18n[k];
+    var S=o.start||null,D=o.date||{value:""},T=o.time||null,E=o.end||null,lab=o.labels||[L.start,L.due],step=o.step||15;
+    var simple=!S&&!T&&o.closeOnPick!==false;
+    var view=o.timeOnly?"time":"cal",active=(S&&o.active)||((S&&S.value&&!D.value)?"start":"due");
+    var bi=(active==="due"?D.value:(S&&S.value))||D.value||(S&&S.value)||"";var b=bi?new Date(bi+"T00:00"):new Date();if(isNaN(b))b=new Date();var ym={y:b.getFullYear(),m:b.getMonth()};
+    var pop=document.createElement("div");pop.className="bvp"+(o.cls?" "+o.cls:"")+(o.timeOnly?" bvp-time":"");pop.setAttribute("role","dialog");if(o.rtl)pop.dir="rtl";
+    var chg=function(){if(o.onChange)try{o.onChange();}catch(e){console.warn(e);}};
+    var dis=function(v){return (o.min&&v<o.min)||(o.max&&v>o.max);};
+    function fld(k,l,v){return '<button type="button" class="bvp-f'+(active===k?" on":"")+'" data-f="'+k+'"><span class="k">'+esc(l)+'</span><span class="v'+(v?"":" add")+'">'+(v?esc(short(v,L)):(k==="start"?esc(L.add):esc(L.set)))+'</span></button>';}
+    function draw(){var h="";
+      if(view==="cal"){
+        if(S)h+='<div class="bvp-rg">'+fld("start",lab[0],S.value)+'<span class="bvp-ar">'+(o.rtl?"&larr;":"&rarr;")+'</span>'+fld("due",lab[1],D.value)+'</div>';
+        var first=new Date(ym.y,ym.m,1),st=first.getDay(),days=new Date(ym.y,ym.m+1,0).getDate(),ti=iso(new Date());
+        h+='<div class="bvp-hd"><button type="button" class="bvp-nav" data-n="-1" aria-label="'+esc(L.prev)+'">'+(o.rtl?RA:LA)+'</button><div class="bvp-title">'+esc(first.toLocaleDateString(L.locale,{month:"long",year:"numeric"}))+'</div><button type="button" class="bvp-nav" data-n="1" aria-label="'+esc(L.next)+'">'+(o.rtl?LA:RA)+'</button></div>';
+        h+='<div class="bvp-grid">'+L.wd.map(function(w){return '<span class="bvp-w">'+esc(w)+'</span>';}).join("");
+        for(var i=0;i<st;i++)h+='<span></span>';
+        var a=S&&S.value,z=D.value,rng=a&&z&&a<z;
+        for(var d=1;d<=days;d++){var v=ym.y+"-"+P(ym.m+1)+"-"+P(d),c="bvp-d";
+          if(rng){if(v===a)c+=" a";else if(v===z)c+=" z";else if(v>a&&v<z)c+=" in";}else if(v===a||v===z)c+=" sel";
+          if(v===ti)c+=" today";h+='<button type="button" class="'+c+'" data-iso="'+v+'"'+(dis(v)?" disabled":"")+'>'+d+'</button>';}
+        h+='</div><div class="bvp-ft">';
+        if(T)h+='<button type="button" class="bvp-tm" data-go="time">'+CK+'<span>'+(T.value?esc(range(T.value,E&&E.value,L)):esc(L.addTime))+'</span></button>';
+        else if(o.today!==false)h+='<button type="button" class="bvp-tm" data-today>'+esc(L.today)+'</button>';
+        h+=(o.clear!==false?'<button type="button" class="bvp-clr" data-clr="all">'+esc(L.clear)+'</button>':'<span></span>')+'</div>';
+      }else{
+        var dd=D.value||(S&&S.value),dl=o.timeOnly?(o.title||L.time):(dd?new Date(dd+"T00:00").toLocaleDateString(L.locale,{weekday:"short",month:"short",day:"numeric"}):L.time);
+        var s0=tmin(T.value),e0=E?tmin(E.value):null,fl="",tl="";
+        for(var n=0;n<1440;n+=step)fl+='<button type="button" class="bvp-o'+(n===s0?" on":"")+'" data-from="'+n+'">'+esc(t12(tstr(n),1,L))+'</button>';
+        if(E&&s0!=null){tl='<button type="button" class="bvp-o none'+(e0==null?" on":"")+'" data-to="none">'+esc(L.noEnd)+'</button>';
+          for(var q=step;q<=480;q+=step){var en=(s0+q)%1440;tl+='<button type="button" class="bvp-o'+(en===e0?" on":"")+'" data-to="'+en+'">'+esc(t12(tstr(en),1,L))+'<small>'+dur(q)+'</small></button>';}}
+        h='<div class="bvp-hd">'+(o.timeOnly?'<span class="bvp-sp"></span>':'<button type="button" class="bvp-nav" data-go="cal" aria-label="'+esc(L.back)+'">'+(o.rtl?RA:LA)+'</button>')+'<div class="bvp-title">'+esc(dl)+'</div><span class="bvp-sp"></span></div>'
+          +(E?'<div class="bvp-lists"><div><div class="k">'+esc(L.from)+'</div><div class="bvp-col" data-col="from">'+fl+'</div></div><div><div class="k">'+esc(L.to)+'</div><div class="bvp-col" data-col="to">'+(tl||'<p class="bvp-hint">'+esc(L.first)+'</p>')+'</div></div></div>'
+              :'<div class="bvp-lists one"><div>'+(o.timeOnly?'':'<div class="k">'+esc(L.time)+'</div>')+'<div class="bvp-col" data-col="from">'+fl+'</div></div></div>')
+          +'<div class="bvp-ft"><button type="button" class="bvp-clr" data-clr="time">'+esc(o.timeOnly?L.clear:L.removeTime)+'</button><button type="button" class="bvp-tm bvp-done" data-go="'+(o.timeOnly?"close":"cal")+'">'+esc(L.done)+'</button></div>';
+      }
+      pop.innerHTML=h;
+      sc();
+    }
+    function sc(){if(view==="time")pop.querySelectorAll(".bvp-col").forEach(function(col){var on=col.querySelector(".on")||(col.dataset.col==="from"?col.querySelector('[data-from="540"]'):null);col.scrollTop=on?Math.max(0,on.offsetTop-col.offsetTop-col.clientHeight/2+on.offsetHeight/2):0;});}
+    draw();document.body.appendChild(pop);sc();
+    pop.addEventListener("mousedown",function(e){if(!e.target.closest("input,textarea"))e.preventDefault();});
+    pop.addEventListener("click",function(e){var x;e.stopPropagation();
+      if((x=e.target.closest("[data-f]"))){active=x.dataset.f;var v=active==="start"?S.value:D.value;if(v){var q=new Date(v+"T00:00");ym.y=q.getFullYear();ym.m=q.getMonth();}draw();return;}
+      if((x=e.target.closest(".bvp-nav[data-n]"))){ym.m+=+x.dataset.n;if(ym.m<0){ym.m=11;ym.y--;}if(ym.m>11){ym.m=0;ym.y++;}draw();return;}
+      if((x=e.target.closest(".bvp-d"))){if(x.disabled)return;var v2=x.dataset.iso;
+        if(S&&active==="start"){S.value=v2;if(D.value&&D.value<v2)D.value=v2;active="due";}
+        else{D.value=v2;if(S&&S.value&&S.value>v2)S.value=v2;if(S&&o.closeOnEnd){chg();close();return;}}
+        chg();if(simple){close();return;}draw();return;}
+      if((x=e.target.closest("[data-today]"))){D.value=iso(new Date());chg();if(simple){close();return;}draw();return;}
+      if((x=e.target.closest("[data-go]"))){if(x.dataset.go==="close"){close();return;}view=x.dataset.go;draw();place(pop,o.anchor);return;}
+      if((x=e.target.closest("[data-from]"))){var n=+x.dataset.from,len=(E&&T.value&&E.value)?tdiff(T.value,E.value):0;T.value=tstr(n);if(E)E.value=len?tstr(n+len):"";
+        if(!o.timeOnly&&!D.value&&!(S&&S.value))D.value=iso(new Date());chg();if(o.timeOnly){close();return;}draw();return;}
+      if((x=e.target.closest("[data-to]"))){E.value=x.dataset.to==="none"?"":tstr(+x.dataset.to);chg();draw();return;}
+      if((x=e.target.closest("[data-clr]"))){if(x.dataset.clr==="time"){T.value="";if(E)E.value="";chg();if(o.timeOnly){close();return;}view="cal";}
+        else{D.value="";if(S)S.value="";if(T)T.value="";if(E)E.value="";chg();if(simple){close();return;}}draw();place(pop,o.anchor);return;}
+    });
+    cur={o:o,pop:pop,
+      out:function(e){if(!cur)return;if(cur.pop.contains(e.target)||(o.anchor&&o.anchor.contains&&o.anchor.contains(e.target)))return;close();},
+      key:function(e){if(e.key==="Escape"&&cur){e.stopPropagation();e.preventDefault();close();}},
+      rs:function(){if(cur)place(cur.pop,cur.o.anchor);}};
+    place(pop,o.anchor);
+    setTimeout(function(){if(cur&&cur.pop===pop){document.addEventListener("mousedown",cur.out,true);window.addEventListener("keydown",cur.key,true);window.addEventListener("resize",cur.rs);}},0);
+    return pop;
+  }
+  /* auto-enhance: every <input type=date|time> becomes a brand field button. The hidden input keeps the
+     value and still fires input + change, so existing handlers (incl. inline onchange) keep working. */
+  var DIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+  var TIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function enhance(root,opt){opt=opt||{};(root||document).querySelectorAll('input[type=date]:not([data-bvp]):not([data-dp]),input[type=time]:not([data-bvp]):not([data-tp])').forEach(function(inp){
+    var isT=inp.type==="time";inp.dataset.bvp="1";var b=document.createElement("button");b.type="button";b.className="bvp-field "+(opt.keepClass===false?"":inp.className);b.disabled=inp.disabled;
+    if(inp.getAttribute("aria-label"))b.setAttribute("aria-label",inp.getAttribute("aria-label"));
+    var re=function(){var v=inp.value,t;if(!v)t='<span class="ph">'+(isT?"Select time":"Select date")+'</span>';else if(isT)t=esc(t12(v,1,EN));else{var d=new Date(v+"T00:00");t=isNaN(d)?esc(v):esc(d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}));}b.innerHTML='<span>'+t+'</span>'+(isT?TIC:DIC);};re();
+    var fire=function(){re();inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));};
+    b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();
+      if(isT)open({anchor:b,time:inp,timeOnly:true,onChange:fire});
+      else open({anchor:b,date:inp,closeOnPick:true,clear:!inp.required,min:inp.min||"",max:inp.max||"",onChange:fire});});
+    inp.style.display="none";inp.parentNode.insertBefore(b,inp);inp._bvpRelabel=re;});}
+  function auto(opt){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;enhance(document,opt);});}).observe(document.documentElement,{childList:true,subtree:true});enhance(document,opt);}
+  window.BVPick={open:open,close:close,enhance:enhance,auto:auto,isOpenFor:function(a){return !!(cur&&cur.o.anchor===a);},range:range,t12:function(v){return t12(v,1,EN);},tdiff:tdiff,tstr:tstr,tmin:tmin};
+})();
+
+/* ===== BVTip v1 — brand tooltips instead of the browser's own =====
+   Any element with a title="" gets a brand hint on hover/focus; the native grey box never shows.
+   BVTip.auto() once per page. Elements that already use their own tip ([data-tip]) are left alone. */
+(function(){
+  if(window.BVTip)return;
+  var tip=null,cur=null,tmr=0,hideT=0,DELAY=320;
+  function el(){if(!tip){tip=document.createElement("div");tip.className="bvtip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);}return tip;}
+  function grab(t){ /* move title -> data-bvtip so the browser stays quiet */
+    var v=t.getAttribute("title");if(v!=null){if(v.trim()){t.setAttribute("data-bvtip",v);if(!t.getAttribute("aria-label")&&!(t.textContent||"").trim())t.setAttribute("aria-label",v);}t.removeAttribute("title");}
+    return t.getAttribute("data-bvtip")||"";}
+  function find(n){while(n&&n.nodeType===1&&n!==document.body){if(n.hasAttribute("data-tip")||n.tagName==="IFRAME")return null;if(n.hasAttribute("title")||n.hasAttribute("data-bvtip"))return n;n=n.parentElement;}return null;}
+  function place(t){var r=t.getBoundingClientRect(),p=el(),W=p.offsetWidth,H=p.offsetHeight,vw=innerWidth,vh=innerHeight;
+    var left=Math.max(6,Math.min(r.left+r.width/2-W/2,vw-W-6)),top=r.top-H-8,below=false;if(top<6){top=r.bottom+8;below=true;}if(top+H>vh-6)top=Math.max(6,vh-H-6);
+    p.style.left=left+"px";p.style.top=top+"px";p.classList.toggle("below",below);}
+  function show(t,txt){var p=el();p.textContent=txt;p.classList.add("on");place(t);}
+  function hide(){clearTimeout(tmr);cur=null;if(tip)tip.classList.remove("on");}
+  function over(e){var t=find(e.target);if(t===cur)return;if(!t){hide();return;}var txt=grab(t);if(!txt){hide();return;}
+    cur=t;clearTimeout(tmr);var vis=tip&&tip.classList.contains("on");tmr=setTimeout(function(){if(cur===t&&document.contains(t))show(t,txt);},vis?60:DELAY);}
+  function auto(){
+    document.addEventListener("mouseover",over,true);
+    document.addEventListener("focusin",function(e){var t=find(e.target);if(t&&e.target.matches(":focus-visible")){var x=grab(t);if(x){cur=t;clearTimeout(tmr);tmr=setTimeout(function(){show(t,x);},DELAY);}}},true);
+    document.addEventListener("mouseout",function(e){if(cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget)))hide();},true);
+    ["mousedown","keydown","wheel","focusout"].forEach(function(k){document.addEventListener(k,hide,true);});
+    window.addEventListener("scroll",hide,true);window.addEventListener("blur",hide);
+    /* strip titles as they appear so even a quick hover never shows the native box */
+    var q=0;function sweep(){document.querySelectorAll("[title]:not([data-tip]):not(iframe):not(html):not(link):not(abbr)").forEach(grab);}
+    new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;sweep();});}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["title"]});sweep();
+  }
+  window.BVTip={auto:auto,hide:hide};
+})();
+
+(document.readyState==="loading"?document.addEventListener("DOMContentLoaded",BVTip.auto):BVTip.auto());
+</script>
+<script>
+/* ===== Finance pickers -> BVPick ===== */
+(function(){
+ var fire=function(inp){try{inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}catch(e){}};
+ _dpOpen=function(inp,btn,relabel){BVPick.open({anchor:btn,date:inp,closeOnPick:true,clear:!inp.required,min:inp.min||"",max:inp.max||"",onChange:function(){try{relabel();}catch(e){}fire(inp);}});};
+ var dc=_dpClose;_dpClose=function(){try{dc();}catch(e){}if(window.BVPick)BVPick.close();};
+ BVPick.auto();   /* table date cells (purchases, ROI, assets, zakat) */
 })();
 </script>
 </body>
